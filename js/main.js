@@ -28,7 +28,6 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 const TINGGI_KARAKTER = 1.7;   // meter
 const UKURAN_PAPAN = { panjang: 0.98, lebar: 0.26, tinggi: 0.135 }; // meter, ukuran longboard asli
 const NAMA_LAWAN = 'Vinz';
-const INSTAGRAM = 'alvinzhih';   // nama akun tanpa @, untuk tautan "Support me". Kosong = tautan disembunyikan
 const { smoothstep, clamp } = THREE.MathUtils;
 const el = (id) => document.getElementById(id);
 const simpananLokal = {
@@ -340,7 +339,6 @@ JALUR.forEach((j, i) => {
   b.addEventListener('click', () => pilihJalur(i));
   el('daftar-jalur').append(b);
 });
-document.querySelectorAll('.dukung').forEach((a) => { if (!INSTAGRAM) return; a.href = `https://www.instagram.com/${INSTAGRAM}/`; a.title = `@${INSTAGRAM} on Instagram`; a.classList.remove('sembunyi'); });
 klik('btn-suara', () => gantiSuara());
 el('btn-suara').classList.toggle('mati', !suara.nyala);
 klik('btn-bantuan', () => tampil('bantuan', true));
@@ -348,7 +346,7 @@ klik('btn-tutup', () => tampil('bantuan', false));
 
 // Seret layar di menu untuk memutar kamera sendiri
 let putarKamera = 0.6, seret = null;
-el('mulai').addEventListener('pointerdown', (e) => { if (!e.target.closest('button, a')) { seret = e.clientX; el('mulai').setPointerCapture(e.pointerId); } });
+el('mulai').addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { seret = e.clientX; el('mulai').setPointerCapture(e.pointerId); } });
 el('mulai').addEventListener('pointermove', (e) => { if (seret !== null) { putarKamera += (e.clientX - seret) * 0.008; seret = e.clientX; } });
 for (const ev of ['pointerup', 'pointercancel']) el('mulai').addEventListener(ev, () => { seret = null; });
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
