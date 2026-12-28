@@ -27,7 +27,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 
 const TINGGI_KARAKTER = 1.7;   // meter
 const UKURAN_PAPAN = { panjang: 0.98, lebar: 0.26, tinggi: 0.135 }; // meter, ukuran longboard asli
-const NAMA_LAWAN = 'Vinz';
+// Karakter yang bisa dipilih. Yang tidak dipilih jadi lawan. lampu = kunci warna lampu papan di jalur.js, redup = pengali warna (baju putih Vinz supaya tidak silau)
+const KARAKTER = {
+  acaz: { nama: 'Acaz', file: 'models/pemain.glb', lampu: 'papan', redup: 0xffffff },
+  vinz: { nama: 'Vinz', file: 'models/vinz.glb', lampu: 'papanLawan', redup: 0xc4c6d0 },
+};
 const { smoothstep, clamp } = THREE.MathUtils;
 const el = (id) => document.getElementById(id);
 const simpananLokal = {
@@ -52,6 +56,8 @@ try { kualitas = localStorage.getItem('skySkateKualitas') || kualitas; } catch {
 let tahap = 'memuat';   // memuat -> siap -> hitung -> main <-> jatuh -> hasil
 let jeda = false, waktu = 0;
 let mode = simpananLokal.baca('skySkateMode', 'race');          // 'race' | 'endless'
+let karakter = simpananLokal.baca('skySkateKarakter', 'acaz');  // pilihan di menu
+if (!Object.hasOwn(KARAKTER, karakter)) karakter = 'acaz';
 let nomorJalur = clamp(simpananLokal.baca('skySkateJalur', 0) | 0, 0, JALUR.length - 1);
 let k = buatKeadaan(), kLawan = buatKeadaan();
 let hitungMundur = 0, waktuBalap = 0, kebal = 0, kebalLawan = 0;
@@ -84,22 +90,32 @@ const gambarRintangan = buatGambarRintangan(scene);
 const garisAngin = buatGarisAngin(camera);
 
 // ---------- Pemain dan lawan ----------
-const pemain = new Pengendara(scene), lawan = new Pengendara(scene);
-const lampuPapan = buatLampuPapan(scene, pemain.papan), lampuLawan = buatLampuPapan(scene, lawan.papan, 'papanLawan');
+const pengendara = {}, lampu = {};
+for (const id in KARAKTER) {
+  pengendara[id] = new Pengendara(scene); pengendara[id].id = id;
+  lampu[id] = buatLampuPapan(scene, pengendara[id].papan, KARAKTER[id].lampu);
+}
+const idLain = (id) => (id === 'acaz' ? 'vinz' : 'acaz');
+let pemain = pengendara[karakter], lawan = pengendara[idLain(karakter)];
+let lampuPapan = lampu[pemain.id], lampuLawan = lampu[lawan.id];
+const namaLawan = () => KARAKTER[idLain(karakter)].nama;
 lawan.akar.visible = lawan.bayangan.visible = false;
-const papanNama = (() => {
+// papan nama di atas kepala lawan
+const papanNama = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, sizeAttenuation: false, fog: false }));
+papanNama.scale.set(0.13, 0.049, 1); papanNama.position.y = 2.15; papanNama.renderOrder = 6;
+function pasangPapanNama() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 96;
   const x = c.getContext('2d');
   x.fillStyle = '#d81f45'; x.beginPath(); x.roundRect(48, 8, 160, 58, 14); x.fill();
   x.beginPath(); x.moveTo(114, 64); x.lineTo(142, 64); x.lineTo(128, 84); x.fill();
   x.fillStyle = '#fff'; x.font = 'italic 900 42px "Segoe UI", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(NAMA_LAWAN, 128, 39);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false }));
-  s.scale.set(0.13, 0.049, 1); s.position.y = 2.15; s.renderOrder = 6;
-  lawan.akar.add(s);
-  return s;
-})();
+  x.fillText(KARAKTER[lawan.id].nama, 128, 39);
+  papanNama.material.map?.dispose();
+  papanNama.material.map = new THREE.CanvasTexture(c); papanNama.material.map.colorSpace = THREE.SRGBColorSpace;
+  papanNama.material.needsUpdate = true;
+  lawan.akar.add(papanNama);
+}
+pasangPapanNama();
 
 const manager = new THREE.LoadingManager();
 manager.onProgress = (_url, dimuat, total) => { el('bar-isi').style.width = `${(dimuat / total) * 100}%`; };
@@ -129,26 +145,45 @@ function siapkanKarakter(gltf, tinggiPapan, redup = 0xffffff) {
   return model;
 }
 
-// Vinz dimuat di belakang layar setelah menu terbuka, supaya loading awal lebih cepat
+// Karakter kedua dimuat di belakang layar setelah menu terbuka, supaya loading awal lebih cepat
 let lawanSiap = false, janjiLawan = Promise.resolve();
 async function muatLawan(modelPemain, klipPemain, tinggiPapan) {
-  const g = await new Promise((ok) => new GLTFLoader().load('models/vinz.glb', ok, undefined, () => ok(null)));
-  if (g) lawan.pasangKarakter(siapkanKarakter(g, tinggiPapan, 0xc4c6d0), g.animations, tinggiPapan);   // 0xc4c6d0 = baju putihnya diredupkan supaya tidak silau
+  const p = lawan, data = KARAKTER[p.id];
+  const g = await new Promise((ok) => new GLTFLoader().load(data.file, ok, undefined, () => ok(null)));
+  if (g) p.pasangKarakter(siapkanKarakter(g, tinggiPapan, data.redup), g.animations, tinggiPapan);
   else {
-    // cadangan kalau vinz.glb tidak ada: model pemain dengan warna rambut dan kaus berbeda
+    // cadangan kalau file GLB-nya tidak ada: model pemain dengan warna rambut dan kaus berbeda
     const m = salinModel(modelPemain);
     m.traverse((o) => {
       if (o.isMesh && o.material.isMeshToonMaterial) o.material = bahanToon(o.material, { berangin: !!o.geometry.attributes._angin, samaran: { rambut: 0xffc861, kaus: 0xe2384f } });
       if (o.isMesh) o.frustumCulled = false;
     });
-    lawan.pasangKarakter(m, klipPemain, tinggiPapan);
+    p.pasangKarakter(m, klipPemain, tinggiPapan);
   }
   lawanSiap = true;
+  if (tahap === 'siap') terapkanKarakter();             // pilihan yang ditekan saat masih memuat
+}
+
+// Pilihan karakter di menu: pemain dan lawan bertukar peran
+function pilihKarakter(id) {
+  if (id === karakter) return;
+  karakter = id; simpananLokal.tulis('skySkateKarakter', id); perbaruiMenu();
+  if (lawanSiap) { terapkanKarakter(); suara.ketuk(620, 0.25); }
+}
+function terapkanKarakter() {
+  if (!lawanSiap || pemain.id === karakter) return;
+  lampuPapan.hapus(); lampuLawan.hapus();
+  pemain = pengendara[karakter]; lawan = pengendara[idLain(karakter)];
+  lampuPapan = lampu[pemain.id]; lampuLawan = lampu[lawan.id];
+  pemain.pulih(); lawan.pulih();
+  pemain.rig.visible = pemain.akar.visible = true; lampuPapan.tampil(true);
+  lawan.akar.visible = lawan.bayangan.visible = false; lampuLawan.tampil(false);
+  pasangPapanNama();
 }
 
 async function muatPemain() {
   let tinggiPapan = 0.12;
-  const [papanGltf, gltf] = await Promise.all([muat('models/board.glb'), muat('models/pemain.glb')]);
+  const [papanGltf, gltf] = await Promise.all([muat('models/board.glb'), muat(KARAKTER[pemain.id].file)]);
 
   if (papanGltf) {
     const papan = papanGltf.scene;
@@ -185,7 +220,7 @@ async function muatPemain() {
   }
 
   if (gltf) {
-    const model = siapkanKarakter(gltf, tinggiPapan);
+    const model = siapkanKarakter(gltf, tinggiPapan, KARAKTER[pemain.id].redup);
     pemain.pasangKarakter(model, gltf.animations, tinggiPapan);
     janjiLawan = muatLawan(model, gltf.animations, tinggiPapan);
   } else {
@@ -315,9 +350,11 @@ let jalurTujuan = nomorJalur, pewaktuJalur = 0;        // kartu berpindah dulu, 
 function perbaruiMenu() {
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   document.querySelectorAll('[data-jalur]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.jalur === jalurTujuan));
+  document.querySelectorAll('[data-karakter]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.karakter === karakter));
+  el('tanda-lawan').title = namaLawan();
   document.documentElement.style.setProperty('--aksen', JALUR[jalurTujuan].aksen);
   el('ket-mode').textContent = mode === 'race'
-    ? `Race ${NAMA_LAWAN} from the summit. First to the finish line at the bottom wins.`
+    ? `Race ${namaLawan()} from the summit. First to the finish line at the bottom wins.`
     : 'Ride as far as you can. It gets faster and busier, and one fall ends the run.';
   el('rekor').textContent = teksRekor(jalurTujuan);
 }
@@ -339,6 +376,13 @@ JALUR.forEach((j, i) => {
   b.addEventListener('click', () => pilihJalur(i));
   el('daftar-jalur').append(b);
 });
+for (const id in KARAKTER) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.karakter = id;
+  b.innerHTML = `<img src="gambar/${id}.jpg" alt="" draggable="false"><span>${KARAKTER[id].nama}</span>`;
+  b.addEventListener('click', () => pilihKarakter(id));
+  el('daftar-karakter').append(b);
+}
 klik('btn-suara', () => gantiSuara());
 el('btn-suara').classList.toggle('mati', !suara.nyala);
 klik('btn-bantuan', () => tampil('bantuan', true));
@@ -370,13 +414,13 @@ function bukaMenu() {
 
 function mulaiMain() {
   if (tahap === 'memuat') return;
-  if (mode === 'race' && !lawanSiap) {                  // Vinz masih dimuat: tunggu sebentar
-    const t = document.querySelector('#btn-mulai span'); t.textContent = 'Loading Vinz';
+  if (!lawanSiap && (mode === 'race' || pemain.id !== karakter)) {   // karakter kedua masih dimuat: tunggu sebentar
+    const t = document.querySelector('#btn-mulai span'); t.textContent = `Loading ${KARAKTER[lawan.id].nama}`;
     janjiLawan.then(() => { lawanSiap = true; t.textContent = 'Skate'; if (tahap === 'siap') mulaiMain(); });
     return;
   }
   layarPenuh();
-  terapkanJalur();
+  terapkanJalur(); terapkanKarakter();
   suara.mulai();
   jeda = false;
   tampil('mulai', false); tampil('jeda', false); tampil('hasil', false);
@@ -539,7 +583,7 @@ function tampilkanHasil() {
     baru = !rekor.race[id] || waktuBalap < rekor.race[id];
     if (baru) rekor.race[id] = waktuBalap;
     const selisih = menang ? (k.s - kLawan.s) / Math.max(8, kLawan.v) : waktuBalap - selesaiLawan;
-    baris = [['Time', formatWaktu(waktuBalap)], [menang ? `Ahead of ${NAMA_LAWAN}` : `Behind ${NAMA_LAWAN}`, `${selisih.toFixed(2)} s`], ['Trick score', angka(skorTrik)]];
+    baris = [['Time', formatWaktu(waktuBalap)], [menang ? `Ahead of ${namaLawan()}` : `Behind ${namaLawan()}`, `${selisih.toFixed(2)} s`], ['Trick score', angka(skorTrik)]];
   } else {
     const total = skorTotal();
     judul = 'RUN OVER';
@@ -747,7 +791,7 @@ function perbaruiGaya(f, dt) {
   lampuPapan.waktu(waktu);
   lampuPapan.pendar(pemain.bayangan, f.atas, pemain.jatuh ? 0 : (0.4 + 0.45 * nyala) * (1 - 0.6 * Math.min(1, k.y)));
   lampuPapan.serpih(titikJejak, lajuDunia, nyala, dt, renderer.domElement.height * 0.8);
-  // lampu papan Vinz
+  // lampu papan lawan
   const adaLawan = lawan.akar.visible && Math.abs(kLawan.s - k.s) < 130;
   lampuLawan.tampil(adaLawan);
   if (adaLawan) {
@@ -849,7 +893,7 @@ muatPemain();
 
 // Untuk mengecek dari Console browser: skySkate()
 window.skySkateMusik = musik;
-window.skySkate = () => ({ tahap, mode, k, kLawan, rintangan: rintangan.daftar, jalan, waktuBalap, skorTrik, salinan: dunia.peta.jumlah, info: { ...renderer.info.render } });
+window.skySkate = () => ({ tahap, mode, karakter: pemain.id, k, kLawan, rintangan: rintangan.daftar, jalan, waktuBalap, skorTrik, salinan: dunia.peta.jumlah, info: { ...renderer.info.render } });
 // Mengukur kecepatan asli (ms per frame), tidak terpengaruh batas fps browser: skySkateUkur()
 window.skySkateUkur = (n = 40) => {
   const gl = renderer.getContext(), px = new Uint8Array(4), selesai = () => { renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };

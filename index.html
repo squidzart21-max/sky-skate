@@ -9,7 +9,7 @@
   <meta property="og:url" content="https://squidzart21-max.github.io/sky-skate/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sky Skate">
-  <meta property="og:description" content="A 3D anime downhill skateboarding game. Race Vinz or ride endless, right in your browser.">
+  <meta property="og:description" content="A 3D anime downhill skateboarding game. Play as Acaz or Vinz, race or ride endless, right in your browser.">
   <meta property="og:image" content="https://squidzart21-max.github.io/sky-skate/gambar/pratinjau.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="gambar/ikon.svg" type="image/svg+xml">
@@ -21,7 +21,7 @@
   <!-- huruf judul (Barlow Condensed), dari CDN -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-800-italic.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-700.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <!-- three.js dari CDN, tidak perlu install apa pun -->
   <script type="importmap">
   {
@@ -49,7 +49,7 @@
   </div>
   <div id="balap">
     <div id="posisi-kotak">Position <b id="posisi">1</b>/2</div>
-    <div id="lintasan"><i id="tanda-lawan" title="Vinz"></i><i id="tanda-pemain" title="You"></i></div>
+    <div id="lintasan"><i id="tanda-lawan"></i><i id="tanda-pemain" title="You"></i></div>
   </div>
   <div id="rekam" class="sembunyi">● REC</div>
   <div id="tirai"></div>
@@ -92,6 +92,7 @@
           <button type="button" data-mode="endless">Endless</button>
         </div>
         <p id="ket-mode"></p>
+        <div id="daftar-karakter" role="group" aria-label="Choose a rider"></div>
       </div>
       <div id="daftar-jalur" role="group" aria-label="Choose a map"></div>
       <div id="aksi">
@@ -159,6 +160,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=3"></script>
+  <script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>

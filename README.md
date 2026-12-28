@@ -4,7 +4,8 @@ Game skateboard 3D bergaya anime yang dimainkan langsung di browser. Turuni empa
 
 **Main di sini: [squidzart21-max.github.io/sky-skate](https://squidzart21-max.github.io/sky-skate/)**
 
-- **Race:** balapan melawan Vinz dari puncak sampai garis finis.
+- **Karakter:** pilih **Acaz** atau **Vinz** di menu. Yang tidak dipilih jadi lawanmu.
+- **Race:** balapan melawan karakter lain dari puncak sampai garis finis.
 - **Endless:** meluncur sejauh mungkin, sekali jatuh selesai.
 
 ## Kontrol

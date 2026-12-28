@@ -178,6 +178,14 @@ kbd {
 .pilihan button[aria-pressed="true"] { background: #fff; color: var(--tinta); }
 #ket-mode { font-size: 14px; line-height: 1.4; text-shadow: 0 1px 6px rgba(10, 14, 44, 0.8); }
 
+/* pilihan karakter: potret miring di atas tombol Skate */
+#daftar-karakter { display: flex; flex: none; gap: 8px; margin: -60px 14px 0 auto; }
+#daftar-karakter button { position: relative; width: 88px; height: 100px; padding: 0; border: 0; border-bottom: 4px solid transparent; overflow: hidden; background: #0a1030; color: #fff; transform: skewX(var(--miring)); }
+#daftar-karakter img { position: absolute; top: 0; left: 50%; width: calc(100% + 18px); height: 100%; object-fit: cover; transform: translateX(-50%) skewX(calc(var(--miring) * -1)); filter: brightness(0.55) saturate(0.7); transition: filter 0.25s; }
+#daftar-karakter span { position: absolute; inset: auto 0 0; padding: 18px 0 5px; background: linear-gradient(transparent, rgba(8, 12, 40, 0.85)); text-align: center; font: italic 800 18px/1 var(--judul); }
+#daftar-karakter button[aria-pressed="true"] { border-bottom-color: var(--aksen); }
+#daftar-karakter button:is(:hover, [aria-pressed="true"]) img { filter: none; }
+
 /* kartu map: miring, yang dipilih melebar */
 #daftar-jalur { display: flex; gap: 10px; height: clamp(104px, 25vh, 196px); padding: 0 14px; }
 #daftar-jalur button {
@@ -219,11 +227,18 @@ kbd {
   #daftar-jalur .isi { padding: 8px 18px 13px 28px; }
   #daftar-jalur b { font-size: 17px; }
   #aksi { padding: 0 8px; }
+  #daftar-karakter { margin: -34px 8px 0 auto; }
+  #daftar-karakter button { width: 66px; height: 78px; }
   #btn-mulai { flex: none; height: 66px; }
 }
 @media (max-width: 480px) {
   #ket-mode, #daftar-jalur .rinci span { display: none; }
   #daftar-jalur { gap: 5px; padding: 0 10px; }
+  #baris-mode { gap: 8px; }
+  .pilihan button { padding: 9px 17px; font-size: 20px; }
+  #daftar-karakter { gap: 5px; }
+  #daftar-karakter button { width: 56px; height: 70px; }
+  #daftar-karakter span { font-size: 15px; }
   #daftar-jalur button[aria-pressed="true"] { flex-grow: 2; }
   #daftar-jalur .isi { padding: 8px 26px 13px 22px; }
   #daftar-jalur button[aria-pressed="false"] .isi { padding: 8px 0 13px 14px; }
@@ -238,6 +253,8 @@ kbd {
   #mulai header p:not(#dukung), #ket-mode, #daftar-jalur .rinci span { display: none; }
   #bawah { grid-template-columns: minmax(0, 1fr) 180px; gap: 8px 22px; }
   #daftar-jalur { height: 104px; }
+  #daftar-karakter button { width: 62px; height: 66px; }
+  #daftar-karakter { margin-top: -22px; }
   #btn-mulai { flex: 1; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { #daftar-jalur button, #daftar-jalur button::after { transition: none; } }
