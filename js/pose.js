@@ -105,12 +105,12 @@ export function buatPose(rig, badan, model, tinggiPapan) {
   const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
   const sumbu = V(), pos = V(), kepala = Q(), arahL = V(), arahR = V();
   const campur = (o, n, s, t, m, g) => o.copy(n).lerp(t, m).lerp(s, g);
-  // arah lengan: [biasa, slide, menunduk]
+  // arah lengan: [biasa, slide, menunduk]. Menunduk: tangan depan ke depan, tangan belakang rileks di samping lutut
   const LENGAN = {
-    LeftArm: [new THREE.Vector3(0.62, -0.75, 0.2), new THREE.Vector3(1, 0.05, 0.1), new THREE.Vector3(-0.75, -0.5, 0.35)],
-    LeftForeArm: [new THREE.Vector3(0.75, -0.5, 0.42), new THREE.Vector3(0.95, 0.25, 0.15), new THREE.Vector3(-0.95, 0.05, 0.1)],
-    RightArm: [new THREE.Vector3(-0.68, -0.7, 0.12), new THREE.Vector3(-1, -0.15, 0.1), new THREE.Vector3(-0.85, -0.35, -0.3)],
-    RightForeArm: [new THREE.Vector3(-0.8, -0.45, 0.35), new THREE.Vector3(-0.95, -0.2, 0.2), new THREE.Vector3(-0.95, 0.1, 0.15)],
+    LeftArm: [new THREE.Vector3(0.62, -0.75, 0.2), new THREE.Vector3(1, 0.05, 0.1), new THREE.Vector3(0.55, -0.7, 0.4)],
+    LeftForeArm: [new THREE.Vector3(0.75, -0.5, 0.42), new THREE.Vector3(0.95, 0.25, 0.15), new THREE.Vector3(0.85, -0.1, 0.25)],
+    RightArm: [new THREE.Vector3(-0.68, -0.7, 0.12), new THREE.Vector3(-1, -0.15, 0.1), new THREE.Vector3(-0.6, -0.75, 0.1)],
+    RightForeArm: [new THREE.Vector3(-0.8, -0.45, 0.35), new THREE.Vector3(-0.95, -0.2, 0.2), new THREE.Vector3(-0.45, -0.6, 0.6)],
   };
 
   // k = keadaan dari fisika.js, waktu = detik
