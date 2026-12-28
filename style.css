@@ -194,6 +194,7 @@ kbd {
   background: linear-gradient(transparent 25%, rgba(8, 12, 40, 0.82)); transform: skewX(calc(var(--miring) * -1)); margin: 0 -16px; padding-left: 36px;
 }
 #daftar-jalur b { font: italic 800 clamp(19px, 1.75vw, 25px)/0.95 var(--judul); }
+#daftar-jalur button[aria-pressed="false"] .isi { padding-left: 27px; }
 #daftar-jalur button[aria-pressed="true"] b { font-size: clamp(30px, 3.4vw, 46px); }
 #daftar-jalur .rinci { display: none; margin-top: 6px; font-size: 13.5px; line-height: 1.35; }
 #daftar-jalur .rinci em { display: block; margin-top: 3px; color: var(--warna); font-style: normal; font-weight: 700; }
@@ -206,6 +207,10 @@ kbd {
 #btn-mulai:hover { filter: brightness(1.12); }
 #rekor { text-align: center; font-weight: 700; font-size: 14px; text-shadow: 0 1px 6px rgba(10, 14, 44, 0.8); }
 
+@media (max-width: 1100px) {
+  #daftar-jalur button[aria-pressed="true"] { flex-grow: 2.6; }
+  #daftar-jalur b { font-size: 18px; }
+}
 @media (max-width: 820px) {
   #mulai header p { max-width: 300px; }
   #bawah { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -219,12 +224,12 @@ kbd {
 @media (max-width: 480px) {
   #ket-mode, #daftar-jalur .rinci span { display: none; }
   #daftar-jalur { gap: 5px; padding: 0 10px; }
-  #daftar-jalur button[aria-pressed="true"] { flex-grow: 2.3; }
+  #daftar-jalur button[aria-pressed="true"] { flex-grow: 2; }
   #daftar-jalur .isi { padding: 8px 26px 13px 22px; }
-  #daftar-jalur button[aria-pressed="false"] .isi { padding: 8px 0 13px 18px; }
+  #daftar-jalur button[aria-pressed="false"] .isi { padding: 8px 0 13px 14px; }
   #daftar-jalur button[aria-pressed="false"] b { width: min-content; }
-  #daftar-jalur b { font-size: 13px; }
-  #daftar-jalur button[aria-pressed="true"] b { font-size: 27px; }
+  #daftar-jalur b { font-size: 12px; }
+  #daftar-jalur button[aria-pressed="true"] b { font-size: 25px; }
   #daftar-jalur .rinci { font-size: 12.5px; }
 }
 @media (max-height: 520px) {
