@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Sky Skate</title>
+  <meta name="description" content="Skate down four Japanese hills in your browser: tea fields at dawn, a village at noon, a city at sunset and neon streets in the rain.">
+  <meta name="theme-color" content="#0a1030">
+  <meta property="og:url" content="https://squidzart21-max.github.io/sky-skate/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sky Skate">
+  <meta property="og:description" content="A 3D anime downhill skateboarding game. Race Vinz or ride endless, right in your browser.">
+  <meta property="og:image" content="https://squidzart21-max.github.io/sky-skate/gambar/pratinjau.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="gambar/ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="gambar/ikon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- huruf judul (Barlow Condensed), dari CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-800-italic.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-700.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- three.js dari CDN, tidak perlu install apa pun -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Layar loading -->
+  <div id="loading">
+    <div class="judul">SKY SKATE</div>
+    <div class="bar"><div id="bar-isi"></div></div>
+    <div id="loading-teks">Loading...</div>
+  </div>
+
+  <!-- Info saat bermain -->
+  <div id="hud">
+    <div id="kecepatan">0 km/h</div>
+    <div id="jarak"></div>
+    <div id="papan-skor"><span id="skor">0</span> <b id="combo"></b></div>
+    <div id="trik" aria-live="off"></div>
+  </div>
+  <div id="balap">
+    <div id="posisi-kotak">Position <b id="posisi">1</b>/2</div>
+    <div id="lintasan"><i id="tanda-lawan" title="Vinz"></i><i id="tanda-pemain" title="You"></i></div>
+  </div>
+  <div id="rekam" class="sembunyi">● REC</div>
+  <div id="tirai"></div>
+  <div id="pesan" role="status"></div>
+  <button id="btn-jeda" aria-label="Pause">II</button>
+
+  <!-- Tombol untuk layar sentuh -->
+  <div id="sentuh">
+    <div id="kemudi" role="group" aria-label="Steer left or right">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+    <div id="aksi-sentuh">
+      <button data-tekan="slide">Slide</button><button data-tekan="menunduk">Tuck</button><button data-tekan="lompat">Jump</button>
+    </div>
+  </div>
+
+  <!-- Layar mulai -->
+  <div id="mulai" class="sembunyi">
+    <header>
+      <div>
+        <h1>SKY SKATE</h1>
+        <p>Start at the summit. Hold your line.</p>
+      </div>
+      <nav>
+        <button type="button" id="btn-suara" class="ikon" aria-label="Sound" title="Sound (M)">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="gelombang" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="silang" d="M16 9.5l5 5m0-5l-5 5"/></svg>
+        </button>
+        <button type="button" id="btn-bantuan" class="ikon" aria-label="Controls and settings" title="Controls and settings">
+          <svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>
+        </button>
+      </nav>
+    </header>
+    <div id="bawah">
+      <div id="baris-mode">
+        <div class="pilihan" role="group" aria-label="Mode">
+          <button type="button" data-mode="race">Race</button>
+          <button type="button" data-mode="endless">Endless</button>
+        </div>
+        <p id="ket-mode"></p>
+      </div>
+      <div id="daftar-jalur" role="group" aria-label="Choose a map"></div>
+      <div id="aksi">
+        <button type="button" id="btn-mulai"><span>Skate</span></button>
+        <p id="rekor"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kontrol dan pengaturan -->
+  <div id="bantuan" class="layar sembunyi">
+    <div class="panel">
+      <h1>CONTROLS</h1>
+      <p class="kontrol-sentuh"><b>Left pad:</b> slide your thumb left or right to steer.<br><b>Jump:</b> tap it again in the air to kickflip.<br><b>Slide:</b> tap to tighten your line, hold to brake.<br><b>Tuck:</b> hold to go faster.</p>
+      <dl class="kontrol">
+        <dt><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></dt><dd>Steer</dd>
+        <dt><kbd>↑</kbd> or <kbd>W</kbd> (hold)</dt><dd>Tuck to go faster</dd>
+        <dt><kbd>Space</kbd></dt><dd>Slide: tap to tighten your line, hold to brake</dd>
+        <dt><kbd>E</kbd></dt><dd>High jump; press again in the air to kickflip, as many times as you can</dd>
+        <dt><kbd>R</kbd></dt><dd>Restart</dd>
+        <dt><kbd>C</kbd></dt><dd>Record a clip (press again to stop)</dd>
+        <dt><kbd>P</kbd> or <kbd>Esc</kbd></dt><dd>Pause</dd>
+        <dt><kbd>M</kbd></dt><dd>All sound on or off</dd>
+        <dt><kbd>N</kbd></dt><dd>Music on or off</dd>
+        <dt><kbd>H</kbd></dt><dd>Hide on-screen text</dd>
+      </dl>
+      <p class="aturan">This is a two-way road: cars come at you in the right lane. Cones only slow you down. Dodge rocks or jump over them. Hitting a car or leaving the road makes you fall. Chain tricks within 4 seconds to raise your multiplier up to x5.</p>
+      <button type="button" id="btn-tutup">Close</button>
+      <div class="dua"><button type="button" class="btn-musik kedua"></button><button type="button" class="btn-kualitas kedua"></button></div>
+    </div>
+  </div>
+
+  <!-- Layar hasil -->
+  <div id="hasil" class="layar sembunyi">
+    <div class="panel">
+      <h1 id="hasil-judul"></h1>
+      <p id="hasil-rekor"></p>
+      <dl id="hasil-isi"></dl>
+      <button id="btn-lagi">Play again</button>
+      <button id="btn-menu2" class="kedua">Main menu</button>
+    </div>
+  </div>
+
+  <!-- Layar jeda -->
+  <div id="jeda" class="layar sembunyi">
+    <div class="panel">
+      <h1>PAUSED</h1>
+      <p class="kontrol-sentuh"><b>Left pad:</b> slide your thumb left or right to steer.<br><b>Jump:</b> tap it again in the air to kickflip.<br><b>Slide:</b> tap to tighten your line, hold to brake.<br><b>Tuck:</b> hold to go faster.</p>
+      <dl class="kontrol">
+        <dt><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></dt><dd>Steer</dd>
+        <dt><kbd>↑</kbd> or <kbd>W</kbd> (hold)</dt><dd>Tuck to go faster</dd>
+        <dt><kbd>Space</kbd></dt><dd>Slide: tap to tighten your line, hold to brake</dd>
+        <dt><kbd>E</kbd></dt><dd>High jump; press again in the air to kickflip, as many times as you can</dd>
+        <dt><kbd>R</kbd></dt><dd>Restart</dd>
+        <dt><kbd>C</kbd></dt><dd>Record a clip (press again to stop)</dd>
+        <dt><kbd>P</kbd> or <kbd>Esc</kbd></dt><dd>Pause</dd>
+        <dt><kbd>M</kbd></dt><dd>All sound on or off</dd>
+        <dt><kbd>N</kbd></dt><dd>Music on or off</dd>
+        <dt><kbd>H</kbd></dt><dd>Hide on-screen text</dd>
+      </dl>
+      <button id="btn-lanjut">Resume</button>
+      <button id="btn-ulang" class="kedua">Restart</button>
+      <button id="btn-menu" class="kedua">Main menu</button>
+      <div class="dua"><button type="button" class="btn-musik kedua"></button><button type="button" class="btn-kualitas kedua"></button></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

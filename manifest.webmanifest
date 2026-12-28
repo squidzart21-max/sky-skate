@@ -1,0 +1,16 @@
+{
+  "name": "Sky Skate",
+  "short_name": "Sky Skate",
+  "description": "3D anime downhill skateboarding through four Japanese hills.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0a1030",
+  "theme_color": "#0a1030",
+  "icons": [
+    { "src": "gambar/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "gambar/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "gambar/ikon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
