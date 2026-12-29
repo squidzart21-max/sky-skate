@@ -33,14 +33,14 @@ const UKURAN_PAPAN = { panjang: 0.98, lebar: 0.26, tinggi: 0.135 }; // meter, uk
 // Karakter yang bisa dipilih. Yang tidak dipilih jadi lawan. lampu = kunci warna lampu papan di jalur.js, baju = daftar setelan, redup = pengali warna (baju putih Vinz supaya tidak silau)
 const KARAKTER = {
   acaz: { nama: 'Acaz', lampu: 'papan', baju: {
-    asli: { nama: 'Black Tee', file: 'models/pemain.glb', redup: 0xffffff },
-    navy: { nama: 'Navy Hoodie', file: 'models/acaz-navy.glb', redup: 0xffffff },
+    asli: { nama: 'Mixtape Rebel', file: 'models/pemain.glb', redup: 0xffffff },
+    navy: { nama: 'Midnight Drifter', file: 'models/acaz-navy.glb', redup: 0xffffff },
     blue: { nama: 'City Explorer', file: 'models/acaz-blue.glb?v=2', redup: 0xf0f0f4 },
   } },
   vinz: { nama: 'Vinz', lampu: 'papanLawan', baju: {
-    asli: { nama: 'White Set', file: 'models/vinz.glb', redup: 0xc4c6d0 },
-    orange: { nama: 'Orange Hoodie', file: 'models/vinz-orange.glb', redup: 0xf0f0f4 },
-    navy: { nama: 'Red Beanie', file: 'models/vinz-navy.glb', redup: 0xf0f0f4 },
+    asli: { nama: 'Off-Duty Dreamer', file: 'models/vinz.glb', redup: 0xc4c6d0 },
+    orange: { nama: 'Sunset Chaser', file: 'models/vinz-orange.glb', redup: 0xf0f0f4 },
+    navy: { nama: 'Vinyl Collector', file: 'models/vinz-navy.glb', redup: 0xf0f0f4 },
   } },
 };
 // Menambah setelan baru: taruh GLB di models/, gambar kecil di gambar/baju-<karakter>-<id>.jpg, lalu tambah satu baris di atas.
