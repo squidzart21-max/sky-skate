@@ -1,5 +1,5 @@
 // ============================================================
-// Motif papan: 10 gambar bergaya pop art, digambar lewat kode (tanpa file gambar).
+// Motif papan: 11 gambar bergaya pop art, digambar lewat kode (tanpa file gambar).
 // Kanvas 1024 x 272: kanan = depan papan. Tambah motif baru cukup dengan menambah satu baris di MOTIF.
 // ============================================================
 import * as THREE from 'three';
@@ -37,7 +37,7 @@ function tulisan(c, teks, x, y, besar, warna, putar) {
   c.fillStyle = warna; c.fillText(teks, 0, 0); c.restore();
 }
 
-// ---------- Sepuluh motif ----------
+// ---------- Sebelas motif ----------
 function pop(c, r) {
   isi(c, '#19c3e6'); halftone(c, '#0b86c9', 22, (x, y) => 0.95 - Math.hypot(x - 512, (y - 136) * 1.6) / 620);
   for (const [x, y, s, w] of [[120, 70, 74, '#ff4f9a'], [905, 200, 82, '#ff4f9a'], [240, 226, 46, '#fff'], [800, 46, 46, '#fff']]) { bintang(c, x, y, 9, s, s * 0.55, r() * 3); bentuk(c, w); }
@@ -157,11 +157,41 @@ function api(c) {
   lapis(1, '#ff2f4f', 16); lapis(0.8, '#ff8a1e', 0); lapis(0.58, '#ffe14a', 0);
   for (const [x, y, s] of [[900, 60, 26], [960, 200, 34], [830, 214, 18]]) { bintang(c, x, y, 5, s, s * 0.45, -0.3); bentuk(c, '#ffe14a', 6); }
 }
+function kaset(c, r) {
+  isi(c, '#7b3ff2'); halftone(c, '#5a22cf', 24, (x, y) => 0.35 + 0.5 * Math.sin(x / 95 + y / 70));
+  // pita kaset yang terurai, melilit dari ujung ke ujung
+  c.lineJoin = c.lineCap = 'round';
+  for (const [w, t] of [[HITAM, 30], ['#ff8a3c', 17]]) {
+    c.beginPath(); for (let x = -30; x <= L + 30; x += 6) c.lineTo(x + 15 * Math.sin(x / 38), 136 + 92 * Math.sin(x / 88 + 0.6)); c.strokeStyle = w; c.lineWidth = t; c.stroke();
+  }
+  const kotak = (x, y, l, t, s) => { c.beginPath(); c.roundRect(x, y, l, t, s); };
+  const satu = (x, y, s, badan, label, garis, p) => {
+    c.save(); c.translate(x, y); c.rotate(p); c.scale(s, s);
+    kotak(-93, -57, 200, 130, 16); c.fillStyle = HITAM; c.fill();                       // bayangan tebal ala komik
+    kotak(-100, -65, 200, 130, 16); bentuk(c, badan, 8);
+    kotak(-82, -50, 164, 84, 9); bentuk(c, label, 6);
+    c.fillStyle = garis; c.fillRect(-79, -30, 158, 9); c.fillRect(-79, -16, 158, 5);
+    kotak(-58, -8, 116, 36, 18); bentuk(c, HITAM, 0);
+    for (const k of [-1, 1]) {
+      bulat(c, k * 38, 10, 14); c.fillStyle = '#fff'; c.fill();
+      c.strokeStyle = HITAM; c.lineWidth = 5; for (let i = 0; i < 3; i++) { const a = p + i * 1.047; c.beginPath(); c.moveTo(k * 38 - Math.cos(a) * 11, 10 - Math.sin(a) * 11); c.lineTo(k * 38 + Math.cos(a) * 11, 10 + Math.sin(a) * 11); c.stroke(); }
+      bulat(c, k * 38, 10, 4); c.fillStyle = '#fff'; c.fill();
+    }
+    c.beginPath(); c.moveTo(-56, 61); c.lineTo(-45, 42); c.lineTo(45, 42); c.lineTo(56, 61); c.closePath(); bentuk(c, garis, 6); c.restore();
+  };
+  satu(112, 118, 0.98, '#ffd92e', '#fff', '#ff4f9a', -0.42);
+  satu(312, 156, 0.86, '#22d3c5', '#fff3d6', '#7b3ff2', 0.38);
+  satu(716, 112, 0.86, '#ff8a3c', '#fff', '#19b8c9', -0.36);
+  satu(916, 158, 0.98, '#22d3c5', '#fff3d6', '#ff4f9a', 0.42);
+  satu(514, 138, 1.28, '#ff4f9a', '#fff', '#ffd92e', 0.08);
+  for (const [x, y, s, w] of [[214, 36, 25, '#ffd92e'], [396, 236, 20, '#fff'], [402, 34, 19, '#ff8fc0'], [628, 238, 24, '#ffd92e'], [812, 40, 22, '#fff'], [808, 240, 18, '#ff8fc0'], [30, 238, 24, '#fff'], [1000, 34, 24, '#ffd92e'], [196, 246, 17, '#ff8fc0']]) { bintang(c, x, y, 4, s, s * 0.36, r()); bentuk(c, w, 5); }
+}
 
 export const MOTIF = {
   pop: { nama: 'Pop!', gambar: pop }, halftone: { nama: 'Halftone', gambar: halftoneSenja }, memphis: { nama: 'Memphis', gambar: memphis },
   warp: { nama: 'Warp', gambar: lengkungCatur }, smile: { nama: 'Melty', gambar: senyum }, groovy: { nama: 'Groovy', gambar: bunga },
   eyes: { nama: 'Eye Candy', gambar: mata }, liquid: { nama: 'Liquid', gambar: cair }, fruit: { nama: 'Fruit Punch', gambar: buah }, flames: { nama: 'Hot Rod', gambar: api },
+  mixtape: { nama: 'Mixtape', gambar: kaset },
 };
 
 export function gambarMotif(id, lebar) {

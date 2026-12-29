@@ -200,7 +200,6 @@ kbd {
 /* papan digantung di dua rel kayu */
 #daftar-motif { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); gap: 14px 0; }
 #daftar-motif button { position: relative; min-width: 0; padding: 14px 0 0; border: 0; background: linear-gradient(#c98a4b, #c98a4b) 0 0 / 100% 9px no-repeat; display: flex; justify-content: center; }
-#daftar-motif::after { content: ""; background: linear-gradient(#c98a4b, #c98a4b) 0 0 / 100% 9px no-repeat; }   /* sambungan rel di tempat kosong terakhir */
 #daftar-motif button::before { content: ""; position: absolute; top: 5px; left: 50%; width: 4px; height: 14px; margin-left: -2px; background: var(--krem); }
 #daftar-motif :is(canvas, i) { display: block; height: 100%; width: auto; max-width: calc(100% - 10px); aspect-ratio: 0.29; border-radius: 99px; object-fit: cover; box-shadow: 0 6px 0 #0b4744; transition: transform 0.18s; position: relative; }
 #daftar-motif i { background: linear-gradient(202deg, #06c8d6 36%, #17132b 36% 39%, #ffd21a 39% 60%, #17132b 60% 63%, #06c8d6 63%); }
@@ -254,7 +253,7 @@ kbd {
   #mulai h2 { font-size: 18px; }
   #jendela { border-width: 7px; border-radius: 14px; box-shadow: 0 6px 0 #0b4744, inset 0 0 0 3px rgba(11, 47, 46, 0.55); }
   #daftar-jalur { gap: 8px; } #daftar-jalur button { border-width: 4px; }
-  #daftar-motif { grid-template: minmax(0, 1fr) / repeat(11, minmax(0, 1fr)); padding-bottom: 6px; } #daftar-motif::after { display: none; } #daftar-motif button { padding-top: 12px; }
+  #daftar-motif { grid-template: minmax(0, 1fr) / repeat(12, minmax(0, 1fr)); padding-bottom: 6px; } #daftar-motif button { padding-top: 12px; }
   #ket-peta { font-size: 14px; }
   #konter { flex-wrap: wrap; gap: 12px; min-height: 0; }
   #kotak-mode { flex: 1 1 auto; padding: 6px; border-radius: 14px; }

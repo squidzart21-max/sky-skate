@@ -6,7 +6,7 @@ Game skateboard 3D bergaya anime yang dimainkan langsung di browser. Turuni empa
 
 - **Karakter:** pilih **Acaz** atau **Vinz** di menu. Yang tidak dipilih jadi lawanmu.
 - **Outfit:** ganti baju karakter. Daftarnya ada di `KARAKTER` di `js/main.js`.
-- **Board:** 5 paket lampu dan efek, serta 10 motif papan bergaya pop art. Motif digambar lewat kode di `js/motif.js`.
+- **Board:** 5 paket lampu dan efek, serta 11 motif papan bergaya pop art. Motif digambar lewat kode di `js/motif.js`.
 - **Chat:** sebelum balapan, lawanmu mengirim chat ajakan. Isi chatnya ada di `NASKAH` di `js/obrolan.js`.
 - **Race:** balapan melawan karakter lain dari puncak sampai garis finis.
 - **Endless:** meluncur sejauh mungkin, sekali jatuh selesai.
