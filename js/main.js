@@ -36,6 +36,7 @@ const KARAKTER = {
   } },
   vinz: { nama: 'Vinz', lampu: 'papanLawan', baju: {
     asli: { nama: 'White Set', file: 'models/vinz.glb', redup: 0xc4c6d0 },
+    orange: { nama: 'Orange Hoodie', file: 'models/vinz-orange.glb', redup: 0xf0f0f4 },
   } },
 };
 // Menambah setelan baru: taruh GLB di models/, gambar kecil di gambar/baju-<karakter>-<id>.jpg, lalu tambah satu baris di atas.
