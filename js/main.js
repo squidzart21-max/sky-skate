@@ -33,7 +33,7 @@ const KARAKTER = {
   acaz: { nama: 'Acaz', lampu: 'papan', baju: {
     asli: { nama: 'Black Tee', file: 'models/pemain.glb', redup: 0xffffff },
     navy: { nama: 'Navy Hoodie', file: 'models/acaz-navy.glb', redup: 0xffffff },
-    blue: { nama: 'City Explorer', file: 'models/acaz-blue.glb', redup: 0xf0f0f4 },
+    blue: { nama: 'City Explorer', file: 'models/acaz-blue.glb?v=2', redup: 0xf0f0f4 },
   } },
   vinz: { nama: 'Vinz', lampu: 'papanLawan', baju: {
     asli: { nama: 'White Set', file: 'models/vinz.glb', redup: 0xc4c6d0 },
