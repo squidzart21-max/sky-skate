@@ -20,7 +20,8 @@ import { angin, bahanToon, tambahGarisTepi } from './gaya.js';
 import { buatDunia } from './dunia.js';
 import { buatCermin, LAPIS_TANPA_CERMIN } from './cermin.js';
 import { buatLapisAkhir } from './pasca.js';
-import { buatLampuPapan, buatGarisAngin } from './efek.js';
+import { buatLampuPapan, buatGarisAngin, LAMPU } from './efek.js';
+import { MOTIF, gambarMotif, pisahDek, pasangMotif } from './motif.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -58,6 +59,10 @@ let jeda = false, waktu = 0;
 let mode = simpananLokal.baca('skySkateMode', 'race');          // 'race' | 'endless'
 let karakter = simpananLokal.baca('skySkateKarakter', 'acaz');  // pilihan di menu
 if (!Object.hasOwn(KARAKTER, karakter)) karakter = 'acaz';
+let pilihanLampu = simpananLokal.baca('skySkateLampu', 'map');   // 'map' = ikut warna map, atau salah satu LAMPU
+if (!Object.hasOwn(LAMPU, pilihanLampu)) pilihanLampu = 'map';
+let motif = simpananLokal.baca('skySkateMotif', 'asli');         // 'asli' = gambar bawaan papan, atau salah satu MOTIF
+if (!Object.hasOwn(MOTIF, motif)) motif = 'asli';
 let nomorJalur = clamp(simpananLokal.baca('skySkateJalur', 0) | 0, 0, JALUR.length - 1);
 let k = buatKeadaan(), kLawan = buatKeadaan();
 let hitungMundur = 0, waktuBalap = 0, kebal = 0, kebalLawan = 0;
@@ -78,7 +83,7 @@ function bangunJalur(nomor) {
   dunia = buatDunia(scene, jalan, tema, renderer);
   lapisAkhir.pakaiTema(tema);
   bloom.strength = tema.akhir.bloom; oklusi.kuat = tema.oklusi; renderer.toneMappingExposure = tema.eksposur * 0.95;
-  lampuPapan.pakaiTema(tema); lampuLawan.pakaiTema(tema); gambarRintangan.pakaiTema(tema);
+  terapkanLampu(tema); gambarRintangan.pakaiTema(tema);
   suara.aturHujan(tema.cuaca.hujan); musik.putar(tema.id);
   gerbang = new THREE.Group();                         // garis mulai di puncak, garis finis di bawah
   gerbang.add(buatGerbang(jalan, 0, 'START'), buatGerbang(jalan, jalan.panjang, 'FINISH'));
@@ -98,6 +103,9 @@ for (const id in KARAKTER) {
 const idLain = (id) => (id === 'acaz' ? 'vinz' : 'acaz');
 let pemain = pengendara[karakter], lawan = pengendara[idLain(karakter)];
 let lampuPapan = lampu[pemain.id], lampuLawan = lampu[lawan.id];
+// papan pemain memakai pilihan di menu Board, papan lawan tetap bawaan
+function terapkanLampu(tema = JALUR[nomorJalur]) { lampuPapan.pakaiTema(tema, LAMPU[pilihanLampu]); lampuLawan.pakaiTema(tema); }
+function terapkanMotif() { pasangMotif(pemain.papan, motif); pasangMotif(lawan.papan, 'asli'); }
 const namaLawan = () => KARAKTER[idLain(karakter)].nama;
 lawan.akar.visible = lawan.bayangan.visible = false;
 // papan nama di atas kepala lawan
@@ -178,11 +186,13 @@ function terapkanKarakter() {
   pemain.pulih(); lawan.pulih();
   pemain.rig.visible = pemain.akar.visible = true; lampuPapan.tampil(true);
   lawan.akar.visible = lawan.bayangan.visible = false; lampuLawan.tampil(false);
-  pasangPapanNama();
+  pasangPapanNama(); terapkanLampu(); terapkanMotif();
 }
 
 async function muatPemain() {
   let tinggiPapan = 0.12;
+  // huruf menu dipakai juga di motif, jadi ditunggu sebentar
+  await Promise.race([document.fonts.load('italic 800 90px "Barlow Condensed"').catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
   const [papanGltf, gltf] = await Promise.all([muat('models/board.glb'), muat(KARAKTER[pemain.id].file)]);
 
   if (papanGltf) {
@@ -209,9 +219,11 @@ async function muatPemain() {
       o.material = bahanToon(o.material, { cahayaTepi: 0.15 });
       o.castShadow = true;
       tambahGarisTepi(o, { tebal: 0.0013 });
+      pisahDek(o, UKURAN_PAPAN.panjang, UKURAN_PAPAN.lebar);
     }
     pemain.papan.add(papan);
     lawan.papan.add(papan.clone());
+    terapkanMotif();
   } else {
     const papan = new THREE.Mesh(new THREE.BoxGeometry(UKURAN_PAPAN.panjang, 0.03, UKURAN_PAPAN.lebar), new THREE.MeshToonMaterial({ color: 0x222233 }));
     papan.position.y = 0.1;
@@ -281,6 +293,7 @@ const lepasSemua = () => { for (const t in tekan) tekan[t] = false; };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' && !el('bantuan').classList.contains('sembunyi')) { tampil('bantuan', false); return; }
+  if (aturPapan) { if (e.code === 'Escape') bukaAtur(false); return; }
   if (tahap === 'siap' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); pilihJalur(jalurTujuan + (e.code === 'ArrowRight' ? 1 : -1)); return; }
   if (TOMBOL[e.code]) {
     if (tahap === 'siap' || tahap === 'hasil' || jeda) return;   // biarkan tombol menu bekerja
@@ -383,6 +396,36 @@ for (const id in KARAKTER) {
   b.addEventListener('click', () => pilihKarakter(id));
   el('daftar-karakter').append(b);
 }
+
+// ---------- Menu Board: paket lampu dan motif papan ----------
+let aturPapan = false;
+function bukaAtur(ya) { aturPapan = ya; el('mulai').classList.toggle('atur', ya); (ya ? el('btn-selesai') : el('btn-papan')).focus({ preventScroll: true }); aturUkuran(); }
+function perbaruiAtur() {
+  document.querySelectorAll('[data-lampu]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lampu === pilihanLampu));
+  document.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.motif === motif));
+  el('nama-lampu').textContent = LAMPU[pilihanLampu]?.nama ?? 'Map default';
+  el('nama-motif').textContent = MOTIF[motif]?.nama ?? 'Original';
+}
+function pilihLampu(id) { pilihanLampu = id; simpananLokal.tulis('skySkateLampu', id); terapkanLampu(); perbaruiAtur(); suara.ketuk(560, 0.25); }
+function pilihMotif(id) {
+  motif = id; simpananLokal.tulis('skySkateMotif', id); terapkanMotif(); perbaruiAtur(); suara.ketuk(620, 0.25);
+  if (tahap === 'siap' && !k.udara) { tekanLompat(k); setTimeout(() => { if (tahap === 'siap' && k.udara) tekanLompat(k); }, 130); }   // kickflip, supaya sisi bawah papan terlihat
+}
+for (const id of ['map', ...Object.keys(LAMPU)]) {
+  const b = document.createElement('button'), n = LAMPU[id]?.nama ?? 'Map default';
+  b.type = 'button'; b.dataset.lampu = id; b.title = n; b.setAttribute('aria-label', n);
+  b.innerHTML = '<i></i>'; b.firstChild.style.background = LAMPU[id]?.css ?? 'linear-gradient(100deg,#ff8fc4 24%,#ffc21a 26% 49%,#7a35ff 51% 74%,#22dfff 76%)';
+  b.addEventListener('click', () => pilihLampu(id)); el('daftar-lampu').append(b);
+}
+for (const id of ['asli', ...Object.keys(MOTIF)]) {
+  const b = document.createElement('button'), n = MOTIF[id]?.nama ?? 'Original';
+  b.type = 'button'; b.dataset.motif = id; b.title = n; b.setAttribute('aria-label', n);
+  if (MOTIF[id]) b.append(gambarMotif(id, 256)); else b.innerHTML = '<i></i>';
+  b.addEventListener('click', () => pilihMotif(id)); el('daftar-motif').append(b);
+}
+klik('btn-papan', () => bukaAtur(true));
+klik('btn-selesai', () => bukaAtur(false));
+perbaruiAtur();
 klik('btn-suara', () => gantiSuara());
 el('btn-suara').classList.toggle('mati', !suara.nyala);
 klik('btn-bantuan', () => tampil('bantuan', true));
@@ -408,6 +451,7 @@ function bukaMenu() {
   lawan.akar.visible = lawan.bayangan.visible = false;
   lampuPapan.hapus(); kameraSiap = false;
   tampil('jeda', false); tampil('hasil', false); tampil('mulai', true);
+  aturPapan = false; el('mulai').classList.remove('atur');
   document.body.classList.remove('bermain');
   perbaruiMenu(); aturUkuran();
 }
@@ -693,12 +737,12 @@ function perbaruiKamera(f, dt) {
     // kamera mengitari karakter 360 derajat, naik-turun pelan, selalu di dalam lebar jalan (tidak tertutup pagar)
     const siap = tahap === 'siap';
     if (seret === null) putarKamera += dt * 0.3;
-    const a = putarKamera, tegak = innerWidth < innerHeight, r = (siap ? (tegak ? 4.7 : 3.9) : 3.2) + 0.35 * Math.sin(a * 0.5);
+    const a = putarKamera, tegak = innerWidth < innerHeight, dekat = siap && aturPapan, r = dekat ? (tegak ? 2.5 : 2.1) : (siap ? (tegak ? 4.7 : 3.9) : 3.2) + 0.35 * Math.sin(a * 0.5);
     if (!kameraSiap) { arahKamera.copy(f.maju); kameraSiap = true; }
     arahKamera.lerp(f.maju, 1 - Math.exp(-dt * 2)).normalize();
     mundur.crossVectors(arahKamera, f.atas).normalize();
-    camera.position.copy(p).addScaledVector(arahKamera, Math.cos(a) * r).addScaledVector(mundur, clamp(Math.sin(a) * r, -3.4 - k.d, 3.4 - k.d)).addScaledVector(f.atas, 1.15 + 0.5 * Math.sin(a * 0.7 + 1));
-    lihatKamera.copy(p).addScaledVector(f.atas, 0.92);
+    camera.position.copy(p).addScaledVector(arahKamera, Math.cos(a) * r).addScaledVector(mundur, clamp(Math.sin(a) * r, -3.4 - k.d, 3.4 - k.d)).addScaledVector(f.atas, dekat ? 0.75 + 0.3 * Math.sin(a * 0.7 + 1) : 1.15 + 0.5 * Math.sin(a * 0.7 + 1));
+    lihatKamera.copy(p).addScaledVector(f.atas, dekat ? 0.28 : 0.92);
     fovTuju = 48;
   } else if (pemain.jatuh) {
     if (pemain.jatuh === 'jalan') camera.position.addScaledVector(arahKamera, k.v * dt);

@@ -179,12 +179,35 @@ kbd {
 #ket-mode { font-size: 14px; line-height: 1.4; text-shadow: 0 1px 6px rgba(10, 14, 44, 0.8); }
 
 /* pilihan karakter: potret miring di atas tombol Skate */
-#daftar-karakter { display: flex; flex: none; gap: 8px; margin: -60px 14px 0 auto; }
+#gaya-pemain { flex: none; display: grid; gap: 7px; margin: -104px 14px 0 auto; }
+#btn-papan { display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0; border: 0; background: rgba(10, 16, 48, 0.72); color: #fff; font: italic 800 19px/1 var(--judul); transform: skewX(var(--miring)) translateX(12px); }
+#btn-papan svg { width: 24px; height: 24px; fill: none; stroke: var(--aksen); stroke-width: 2.2; stroke-linecap: round; }
+#btn-papan:hover { background: #fff; color: var(--tinta); }
+#daftar-karakter { display: flex; gap: 8px; }
 #daftar-karakter button { position: relative; width: 88px; height: 100px; padding: 0; border: 0; border-bottom: 4px solid transparent; overflow: hidden; background: #0a1030; color: #fff; transform: skewX(var(--miring)); }
 #daftar-karakter img { position: absolute; top: 0; left: 50%; width: calc(100% + 18px); height: 100%; object-fit: cover; transform: translateX(-50%) skewX(calc(var(--miring) * -1)); filter: brightness(0.55) saturate(0.7); transition: filter 0.25s; }
 #daftar-karakter span { position: absolute; inset: auto 0 0; padding: 18px 0 5px; background: linear-gradient(transparent, rgba(8, 12, 40, 0.85)); text-align: center; font: italic 800 18px/1 var(--judul); }
 #daftar-karakter button[aria-pressed="true"] { border-bottom-color: var(--aksen); }
 #daftar-karakter button:is(:hover, [aria-pressed="true"]) img { filter: none; }
+
+/* panel Board: paket lampu dan motif */
+#atur-papan { display: none; }
+#mulai.atur #atur-papan { display: grid; } #mulai.atur #bawah, #mulai.atur header p, #mulai.atur nav { display: none; }
+#atur-papan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) clamp(130px, 14vw, 190px); gap: 26px; align-items: stretch; width: 100%; max-width: 1320px; margin: 0 auto; padding: 18px 26px 20px; background: rgba(10, 16, 48, 0.78); border-top: 4px solid var(--aksen); }
+#atur-papan p { margin: 0 0 11px; font-size: 14px; font-weight: 600; color: #c9d0f2; }
+#atur-papan p b { margin-left: 6px; color: #fff; font: italic 800 21px/1 var(--judul); }
+#daftar-lampu, #daftar-motif { display: grid; gap: 10px; }
+#daftar-lampu { grid-template-columns: repeat(3, 1fr); } #daftar-motif { grid-template-columns: repeat(6, 1fr); }
+#daftar-lampu button, #daftar-motif button { display: block; width: 100%; height: 46px; padding: 0; border: 0; overflow: hidden; background: #0a1030; border-radius: 23px; outline: 3px solid transparent; outline-offset: 2px; transition: transform 0.15s; }
+#daftar-lampu button { border-radius: 4px; transform: skewX(var(--miring)); }
+#daftar-lampu i, #daftar-motif i { display: block; width: 100%; height: 100%; }
+#daftar-motif i { background: linear-gradient(112deg, #06c8d6 36%, #17132b 36% 39%, #ffd21a 39% 60%, #17132b 60% 63%, #06c8d6 63%); }
+#daftar-motif canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+#daftar-lampu button:hover, #daftar-motif button:hover { filter: brightness(1.12); }
+#daftar-lampu button[aria-pressed="true"], #daftar-motif button[aria-pressed="true"] { outline-color: #fff; }
+#atur-papan button:focus-visible { outline-color: #ffd45e; }
+#btn-selesai { min-height: 54px; border: 0; background: var(--aksen); color: var(--tinta); transform: skewX(var(--miring)); }
+#btn-selesai span { display: inline-block; transform: skewX(calc(var(--miring) * -1)); font: italic 800 32px/1 var(--judul); }
 
 /* kartu map: miring, yang dipilih melebar */
 #daftar-jalur { display: flex; gap: 10px; height: clamp(104px, 25vh, 196px); padding: 0 14px; }
@@ -224,12 +247,16 @@ kbd {
   #bawah { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   #daftar-jalur { gap: 7px; height: clamp(120px, 23vh, 190px); }
   #ket-mode { display: none; }
+  #atur-papan { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 14px 18px 18px; }
+  #atur-papan p { margin-bottom: 9px; }
+  #daftar-lampu { grid-template-columns: repeat(6, 1fr); } #daftar-lampu button, #daftar-motif button { height: 40px; }
   #daftar-jalur button[aria-pressed="true"] { flex-grow: 2.2; }
   #daftar-jalur button[aria-pressed="false"] .isi { padding-left: 21px; }
   #daftar-jalur .isi { padding: 8px 18px 13px 28px; }
   #daftar-jalur b { font-size: 15px; }
   #aksi { padding: 0 8px; }
-  #daftar-karakter { margin: -34px 8px 0 auto; }
+  #gaya-pemain { margin: -72px 8px 0 auto; gap: 5px; }
+  #btn-papan { height: 34px; font-size: 17px; transform: skewX(var(--miring)) translateX(9px); }
   #daftar-karakter button { width: 66px; height: 78px; }
   #btn-mulai { flex: none; height: 66px; }
 }
@@ -237,6 +264,8 @@ kbd {
   #ket-mode, #daftar-jalur .rinci span { display: none; }
   #daftar-jalur { gap: 5px; padding: 0 10px; }
   #baris-mode { gap: 8px; }
+  #daftar-lampu { gap: 8px; } #daftar-motif { grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  #daftar-motif button { height: 32px; }
   .pilihan button { padding: 9px 17px; font-size: 20px; }
   #daftar-karakter { gap: 5px; }
   #daftar-karakter button { width: 56px; height: 70px; }
@@ -255,8 +284,11 @@ kbd {
   #mulai header p:not(#dukung), #ket-mode, #daftar-jalur .rinci span { display: none; }
   #bawah { grid-template-columns: minmax(0, 1fr) 180px; gap: 8px 22px; }
   #daftar-jalur { height: 104px; }
+  #atur-papan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) 100px; gap: 18px; padding: 10px 16px 12px; }
+  #daftar-lampu { grid-template-columns: repeat(3, 1fr); gap: 8px; } #daftar-motif { gap: 8px; grid-template-columns: repeat(6, 1fr); } #daftar-lampu button, #daftar-motif button { height: 32px; }
   #daftar-karakter button { width: 62px; height: 66px; }
-  #daftar-karakter { margin-top: -22px; }
+  #gaya-pemain { margin-top: -62px; gap: 4px; }
+  #btn-papan { height: 32px; }
   #btn-mulai { flex: 1; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { #daftar-jalur button, #daftar-jalur button::after { transition: none; } }
