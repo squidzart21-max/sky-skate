@@ -28,11 +28,17 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 
 const TINGGI_KARAKTER = 1.7;   // meter
 const UKURAN_PAPAN = { panjang: 0.98, lebar: 0.26, tinggi: 0.135 }; // meter, ukuran longboard asli
-// Karakter yang bisa dipilih. Yang tidak dipilih jadi lawan. lampu = kunci warna lampu papan di jalur.js, redup = pengali warna (baju putih Vinz supaya tidak silau)
+// Karakter yang bisa dipilih. Yang tidak dipilih jadi lawan. lampu = kunci warna lampu papan di jalur.js, baju = daftar setelan, redup = pengali warna (baju putih Vinz supaya tidak silau)
 const KARAKTER = {
-  acaz: { nama: 'Acaz', file: 'models/pemain.glb', lampu: 'papan', redup: 0xffffff },
-  vinz: { nama: 'Vinz', file: 'models/vinz.glb', lampu: 'papanLawan', redup: 0xc4c6d0 },
+  acaz: { nama: 'Acaz', lampu: 'papan', baju: {
+    asli: { nama: 'Black Tee', file: 'models/pemain.glb', redup: 0xffffff },
+    navy: { nama: 'Navy Hoodie', file: 'models/acaz-navy.glb', redup: 0xffffff },
+  } },
+  vinz: { nama: 'Vinz', lampu: 'papanLawan', baju: {
+    asli: { nama: 'White Set', file: 'models/vinz.glb', redup: 0xc4c6d0 },
+  } },
 };
+// Menambah setelan baru: taruh GLB di models/, gambar kecil di gambar/baju-<karakter>-<id>.jpg, lalu tambah satu baris di atas.
 const { smoothstep, clamp } = THREE.MathUtils;
 const el = (id) => document.getElementById(id);
 const simpananLokal = {
@@ -59,6 +65,8 @@ let jeda = false, waktu = 0;
 let mode = simpananLokal.baca('skySkateMode', 'race');          // 'race' | 'endless'
 let karakter = simpananLokal.baca('skySkateKarakter', 'acaz');  // pilihan di menu
 if (!Object.hasOwn(KARAKTER, karakter)) karakter = 'acaz';
+const baju = {};                                                // setelan pilihan tiap karakter
+for (const id in KARAKTER) { const b = simpananLokal.baca('skySkateBaju', {})?.[id]; baju[id] = Object.hasOwn(KARAKTER[id].baju, b) ? b : 'asli'; }
 let pilihanLampu = simpananLokal.baca('skySkateLampu', 'map');   // 'map' = ikut warna map, atau salah satu LAMPU
 if (!Object.hasOwn(LAMPU, pilihanLampu)) pilihanLampu = 'map';
 let motif = simpananLokal.baca('skySkateMotif', 'asli');         // 'asli' = gambar bawaan papan, atau salah satu MOTIF
@@ -155,10 +163,13 @@ function siapkanKarakter(gltf, tinggiPapan, redup = 0xffffff) {
 
 // Karakter kedua dimuat di belakang layar setelah menu terbuka, supaya loading awal lebih cepat
 let lawanSiap = false, janjiLawan = Promise.resolve();
+const lemari = {};                                       // setelan yang sudah dimuat: lemari[karakter][setelan]
+let tinggiDek = 0.12;
+for (const id in KARAKTER) lemari[id] = {};
 async function muatLawan(modelPemain, klipPemain, tinggiPapan) {
-  const p = lawan, data = KARAKTER[p.id];
+  const p = lawan, pilihan = baju[p.id], data = KARAKTER[p.id].baju[pilihan];
   const g = await new Promise((ok) => new GLTFLoader().load(data.file, ok, undefined, () => ok(null)));
-  if (g) p.pasangKarakter(siapkanKarakter(g, tinggiPapan, data.redup), g.animations, tinggiPapan);
+  if (g) lemari[p.id][pilihan] = p.pasangKarakter(siapkanKarakter(g, tinggiPapan, data.redup), g.animations, tinggiPapan);
   else {
     // cadangan kalau file GLB-nya tidak ada: model pemain dengan warna rambut dan kaus berbeda
     const m = salinModel(modelPemain);
@@ -169,7 +180,34 @@ async function muatLawan(modelPemain, klipPemain, tinggiPapan) {
     p.pasangKarakter(m, klipPemain, tinggiPapan);
   }
   lawanSiap = true;
-  if (tahap === 'siap') terapkanKarakter();             // pilihan yang ditekan saat masih memuat
+  if (tahap === 'siap') { terapkanKarakter(); terapkanBaju(); }   // pilihan yang ditekan saat masih memuat
+}
+
+// Setelan baju: hanya diunduh saat pertama kali dipilih
+let memuatBaju = '';
+async function pilihBaju(id, b) {
+  if (baju[id] === b) return;
+  baju[id] = b; simpananLokal.tulis('skySkateBaju', baju); suara.ketuk(590, 0.25);
+  if (!lemari[id][b]) {
+    const kunci = `${id}/${b}`, data = KARAKTER[id].baju[b];
+    memuatBaju = kunci; perbaruiBaju();
+    const g = await new Promise((ok) => new GLTFLoader().load(data.file, ok, undefined, () => ok(null)));
+    if (memuatBaju === kunci) memuatBaju = '';
+    if (!g) { if (baju[id] === b) { baju[id] = 'asli'; simpananLokal.tulis('skySkateBaju', baju); } pesan('Could not load this outfit', 1800); perbaruiBaju(); return; }
+    lemari[id][b] ||= { gltf: g };                      // disiapkan nanti, saat karakternya sedang berdiri di menu
+  }
+  terapkanBaju(); perbaruiBaju();
+}
+function terapkanBaju() {
+  if (tahap !== 'siap') return;                         // jangan ganti baju di tengah permainan
+  for (const id in KARAKTER) {
+    const p = pengendara[id], b = baju[id], set = lemari[id][b];
+    if (!set || !p.model || p.model === set.model) continue;
+    p.pulih();
+    if (set.gltf) lemari[id][b] = p.pasangKarakter(siapkanKarakter(set.gltf, tinggiDek, KARAKTER[id].baju[b].redup), set.gltf.animations, tinggiDek);
+    else p.pakai(set);
+    p.pulih();
+  }
 }
 
 // Pilihan karakter di menu: pemain dan lawan bertukar peran
@@ -193,7 +231,7 @@ async function muatPemain() {
   let tinggiPapan = 0.12;
   // huruf menu dipakai juga di motif, jadi ditunggu sebentar
   await Promise.race([document.fonts.load('italic 800 90px "Barlow Condensed"').catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
-  const [papanGltf, gltf] = await Promise.all([muat('models/board.glb'), muat(KARAKTER[pemain.id].file)]);
+  const [papanGltf, gltf] = await Promise.all([muat('models/board.glb'), muat(KARAKTER[pemain.id].baju[baju[pemain.id]].file)]);
 
   if (papanGltf) {
     const papan = papanGltf.scene;
@@ -232,8 +270,9 @@ async function muatPemain() {
   }
 
   if (gltf) {
-    const model = siapkanKarakter(gltf, tinggiPapan, KARAKTER[pemain.id].redup);
-    pemain.pasangKarakter(model, gltf.animations, tinggiPapan);
+    const pilihan = baju[pemain.id], model = siapkanKarakter(gltf, tinggiPapan, KARAKTER[pemain.id].baju[pilihan].redup);
+    tinggiDek = tinggiPapan;
+    lemari[pemain.id][pilihan] = pemain.pasangKarakter(model, gltf.animations, tinggiPapan);
     janjiLawan = muatLawan(model, gltf.animations, tinggiPapan);
   } else {
     const kotak = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 0.5), new THREE.MeshToonMaterial({ color: 0xff7aa8 }));
@@ -293,7 +332,7 @@ const lepasSemua = () => { for (const t in tekan) tekan[t] = false; };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' && !el('bantuan').classList.contains('sembunyi')) { tampil('bantuan', false); return; }
-  if (aturPapan) { if (e.code === 'Escape') bukaAtur(false); return; }
+  if (panel) { if (e.code === 'Escape') bukaAtur(''); return; }
   if (tahap === 'siap' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); pilihJalur(jalurTujuan + (e.code === 'ArrowRight' ? 1 : -1)); return; }
   if (TOMBOL[e.code]) {
     if (tahap === 'siap' || tahap === 'hasil' || jeda) return;   // biarkan tombol menu bekerja
@@ -398,8 +437,21 @@ for (const id in KARAKTER) {
 }
 
 // ---------- Menu Board: paket lampu dan motif papan ----------
-let aturPapan = false;
-function bukaAtur(ya) { aturPapan = ya; el('mulai').classList.toggle('atur', ya); (ya ? el('btn-selesai') : el('btn-papan')).focus({ preventScroll: true }); aturUkuran(); }
+let panel = '';                                          // '' | 'papan' | 'baju'
+function bukaAtur(p) {
+  const dari = panel; panel = p; el('mulai').dataset.panel = p; if (p === 'baju') perbaruiBaju();
+  (p ? document.querySelector(`#atur-${p} .selesai`) : el(`btn-${dari}`))?.focus({ preventScroll: true }); aturUkuran();
+}
+function perbaruiBaju() {
+  const d = KARAKTER[karakter];
+  el('nama-karakter').textContent = `${d.nama}'s outfit`;
+  el('nama-baju').textContent = memuatBaju === `${karakter}/${baju[karakter]}` ? 'Loading...' : d.baju[baju[karakter]].nama;
+  el('daftar-baju').replaceChildren(...Object.entries(d.baju).map(([b, v]) => {
+    const t = document.createElement('button'); t.type = 'button'; t.setAttribute('aria-pressed', b === baju[karakter]);
+    t.innerHTML = `<img src="gambar/baju-${karakter}-${b}.jpg" alt="" draggable="false"><span>${v.nama}</span>`;
+    t.addEventListener('click', () => pilihBaju(karakter, b)); return t;
+  }));
+}
 function perbaruiAtur() {
   document.querySelectorAll('[data-lampu]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lampu === pilihanLampu));
   document.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.motif === motif));
@@ -423,8 +475,9 @@ for (const id of ['asli', ...Object.keys(MOTIF)]) {
   if (MOTIF[id]) b.append(gambarMotif(id, 256)); else b.innerHTML = '<i></i>';
   b.addEventListener('click', () => pilihMotif(id)); el('daftar-motif').append(b);
 }
-klik('btn-papan', () => bukaAtur(true));
-klik('btn-selesai', () => bukaAtur(false));
+klik('btn-papan', () => bukaAtur('papan'));
+klik('btn-baju', () => bukaAtur('baju'));
+document.querySelectorAll('.selesai').forEach((b) => b.addEventListener('click', () => bukaAtur('')));
 perbaruiAtur();
 klik('btn-suara', () => gantiSuara());
 el('btn-suara').classList.toggle('mati', !suara.nyala);
@@ -451,7 +504,7 @@ function bukaMenu() {
   lawan.akar.visible = lawan.bayangan.visible = false;
   lampuPapan.hapus(); kameraSiap = false;
   tampil('jeda', false); tampil('hasil', false); tampil('mulai', true);
-  aturPapan = false; el('mulai').classList.remove('atur');
+  panel = ''; el('mulai').dataset.panel = ''; terapkanBaju();
   document.body.classList.remove('bermain');
   perbaruiMenu(); aturUkuran();
 }
@@ -464,7 +517,7 @@ function mulaiMain() {
     return;
   }
   layarPenuh();
-  terapkanJalur(); terapkanKarakter();
+  terapkanJalur(); terapkanKarakter(); terapkanBaju();
   suara.mulai();
   jeda = false;
   tampil('mulai', false); tampil('jeda', false); tampil('hasil', false);
@@ -737,7 +790,7 @@ function perbaruiKamera(f, dt) {
     // kamera mengitari karakter 360 derajat, naik-turun pelan, selalu di dalam lebar jalan (tidak tertutup pagar)
     const siap = tahap === 'siap';
     if (seret === null) putarKamera += dt * 0.3;
-    const a = putarKamera, tegak = innerWidth < innerHeight, dekat = siap && aturPapan, r = dekat ? (tegak ? 2.5 : 2.1) : (siap ? (tegak ? 4.7 : 3.9) : 3.2) + 0.35 * Math.sin(a * 0.5);
+    const a = putarKamera, tegak = innerWidth < innerHeight, dekat = siap && panel === 'papan', r = dekat ? (tegak ? 2.5 : 2.1) : (siap ? (tegak ? 4.7 : 3.9) : 3.2) + 0.35 * Math.sin(a * 0.5);
     if (!kameraSiap) { arahKamera.copy(f.maju); kameraSiap = true; }
     arahKamera.lerp(f.maju, 1 - Math.exp(-dt * 2)).normalize();
     mundur.crossVectors(arahKamera, f.atas).normalize();

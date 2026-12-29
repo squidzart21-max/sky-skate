@@ -31,17 +31,24 @@ export class Pengendara {
     this.waktuJatuh = 0;
   }
 
+  // Menyiapkan satu setelan (model + animasi) lalu memakainya. Hasilnya disimpan supaya bisa dipakai lagi lewat pakai()
   pasangKarakter(model, klip, tinggiPapan) {
     this.tinggiPapan = tinggiPapan;
     this.badan.add(model);
-    this.pose = buatPose(this.rig, this.badan, model, tinggiPapan);
-    this.mixer = new THREE.AnimationMixer(model);
+    const set = { model, pose: buatPose(this.rig, this.badan, model, tinggiPapan), mixer: new THREE.AnimationMixer(model), aksiCruise: null, aksiJatuh: null };
     const cari = (n) => klip.find((a) => a.name === n);
-    if (cari('cruise')) { this.aksiCruise = this.mixer.clipAction(cari('cruise')); this.aksiCruise.play(); }
+    if (cari('cruise')) { set.aksiCruise = set.mixer.clipAction(cari('cruise')); set.aksiCruise.play(); }
     if (cari('fall')) {
-      this.aksiJatuh = this.mixer.clipAction(cari('fall'));
-      this.aksiJatuh.setLoop(THREE.LoopOnce); this.aksiJatuh.clampWhenFinished = true; this.aksiJatuh.timeScale = 1.7;
+      set.aksiJatuh = set.mixer.clipAction(cari('fall'));
+      set.aksiJatuh.setLoop(THREE.LoopOnce); set.aksiJatuh.clampWhenFinished = true; set.aksiJatuh.timeScale = 1.7;
     }
+    this.pakai(set);
+    return set;
+  }
+  pakai(set) {
+    if (this.model && this.model !== set.model) this.badan.remove(this.model);
+    this.badan.add(set.model);
+    Object.assign(this, set);
   }
 
   // Kembali berdiri di atas papan

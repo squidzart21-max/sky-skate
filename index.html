@@ -21,7 +21,7 @@
   <!-- huruf judul (Barlow Condensed), dari CDN -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-800-italic.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-700.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <!-- three.js dari CDN, tidak perlu install apa pun -->
   <script type="importmap">
   {
@@ -88,7 +88,11 @@
     <div id="atur-papan" role="group" aria-label="Customize board">
       <div class="grup"><p>Lights <b id="nama-lampu"></b></p><div id="daftar-lampu" role="group" aria-label="Board lights"></div></div>
       <div class="grup"><p>Design <b id="nama-motif"></b></p><div id="daftar-motif" role="group" aria-label="Board design"></div></div>
-      <button type="button" id="btn-selesai"><span>Done</span></button>
+      <button type="button" class="selesai"><span>Done</span></button>
+    </div>
+    <div id="atur-baju" role="group" aria-label="Choose an outfit">
+      <div class="grup"><p><span id="nama-karakter"></span> <b id="nama-baju"></b></p><div id="daftar-baju"></div></div>
+      <button type="button" class="selesai"><span>Done</span></button>
     </div>
     <div id="bawah">
       <div id="baris-mode">
@@ -98,7 +102,7 @@
         </div>
         <p id="ket-mode"></p>
         <div id="gaya-pemain">
-          <button type="button" id="btn-papan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9c1.6 2.4 3.6 3 6 3h7c2.4 0 4.4-.6 6-3"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/></svg>Board</button>
+          <div id="ubah-gaya"><button type="button" id="btn-papan">Board</button><button type="button" id="btn-baju">Outfit</button></div>
           <div id="daftar-karakter" role="group" aria-label="Choose a rider"></div>
         </div>
       </div>
@@ -168,6 +172,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=7"></script>
+  <script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>
