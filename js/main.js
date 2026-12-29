@@ -33,10 +33,12 @@ const KARAKTER = {
   acaz: { nama: 'Acaz', lampu: 'papan', baju: {
     asli: { nama: 'Black Tee', file: 'models/pemain.glb', redup: 0xffffff },
     navy: { nama: 'Navy Hoodie', file: 'models/acaz-navy.glb', redup: 0xffffff },
+    blue: { nama: 'City Explorer', file: 'models/acaz-blue.glb', redup: 0xf0f0f4 },
   } },
   vinz: { nama: 'Vinz', lampu: 'papanLawan', baju: {
     asli: { nama: 'White Set', file: 'models/vinz.glb', redup: 0xc4c6d0 },
     orange: { nama: 'Orange Hoodie', file: 'models/vinz-orange.glb', redup: 0xf0f0f4 },
+    navy: { nama: 'Red Beanie', file: 'models/vinz-navy.glb', redup: 0xf0f0f4 },
   } },
 };
 // Menambah setelan baru: taruh GLB di models/, gambar kecil di gambar/baju-<karakter>-<id>.jpg, lalu tambah satu baris di atas.
@@ -452,6 +454,8 @@ function perbaruiBaju() {
     t.innerHTML = `<img src="gambar/baju-${karakter}-${b}.jpg" alt="" draggable="false"><span>${v.nama}</span>`;
     t.addEventListener('click', () => pilihBaju(karakter, b)); return t;
   }));
+  const d2 = el('daftar-baju'), aktif = d2.querySelector('[aria-pressed="true"]');
+  if (aktif) d2.scrollLeft = aktif.offsetLeft - (d2.clientWidth - aktif.offsetWidth) / 2;   // kartu terpilih selalu terlihat
 }
 function perbaruiAtur() {
   document.querySelectorAll('[data-lampu]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lampu === pilihanLampu));
