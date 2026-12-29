@@ -202,6 +202,27 @@ export function pisahDek(o, panjang, lebar) {
       uv.push(X[a] / panjang + 0.5, 0.5 - (s * Z[a]) / lebar);          // sisi bawah dibalik supaya tulisannya terbaca
     }
   }
+  // Model dari Tripo punya celah halus antar potongan. Lapisan rata bermotif sama, 1 mm di balik permukaan, menutupnya.
+  const NX = 48, NZ = 14, balik = o.matrixWorld.clone().invert(), arah = o.matrixWorld.clone().transpose();
+  for (const s of [1, -1]) {
+    const jml = new Float32Array((NX + 1) * (NZ + 1)), tot = new Float32Array(jml.length), jmlX = new Float32Array(NX + 1), totX = new Float32Array(NX + 1), tepi = new Float32Array(NX + 1);
+    for (let i = 0; i < jumlah; i++) {
+      if (jenis[i] !== s) continue;
+      const a = Math.round((X[i] / panjang + 0.5) * NX), b = Math.round((Z[i] / lebar + 0.5) * NZ), k = a * (NZ + 1) + b;
+      jml[k]++; tot[k] += Y[i]; jmlX[a]++; totX[a] += Y[i]; tepi[a] = Math.max(tepi[a], Math.abs(Z[i]));
+    }
+    const titik = (a, b) => {
+      const k = a * (NZ + 1) + b, x = (a / NX - 0.5) * panjang, z = (b / NZ - 0.5) * lebar, y = (jml[k] ? tot[k] / jml[k] : totX[a] / jmlX[a]) - s * 0.0012;
+      v.set(x, y, z).applyMatrix4(balik); pos.push(v.x, v.y, v.z);
+      v.set(0, s, 0).transformDirection(arah); nor.push(v.x, v.y, v.z); uv.push(x / panjang + 0.5, 0.5 - (s * z) / lebar);
+    };
+    for (let a = 1; a < NX - 1; a++) for (let b = 0; b < NZ; b++) {
+      const luar = Math.max(Math.abs(b / NZ - 0.5), Math.abs((b + 1) / NZ - 0.5)) * lebar;
+      if (!jmlX[a] || !jmlX[a + 1] || luar > Math.min(tepi[a], tepi[a + 1]) - 0.006) continue;
+      const q = s < 0 ? [[a, b], [a + 1, b], [a + 1, b + 1], [a, b], [a + 1, b + 1], [a, b + 1]] : [[a, b], [a + 1, b + 1], [a + 1, b], [a, b], [a, b + 1], [a + 1, b + 1]];
+      for (const t of q) titik(...t);
+    }
+  }
   const gs = new THREE.BufferGeometry(); for (const k in g.attributes) gs.setAttribute(k, g.attributes[k]); gs.setIndex(sisa);
   const gd = new THREE.BufferGeometry(); gd.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gd.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); gd.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   o.name = 'papan-asli';
