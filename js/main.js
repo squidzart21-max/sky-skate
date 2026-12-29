@@ -7,6 +7,8 @@ import { mutu } from './poles.js';   // juga awal: mengubah bayangan dan cahaya 
 import { PassOklusi } from './oklusi.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as salinModel } from 'three/addons/utils/SkeletonUtils.js';
+import { buatObrolan } from './obrolan.js';
+import { buatPotret } from './potret.js';
 import { buatKeadaan, langkah, tekanLompat } from './fisika.js';
 import { buatRintangan, pikirBot, MOBIL } from './rintangan.js';
 import { JALUR, SEBELUM, buatLintasan } from './jalur.js';
@@ -183,7 +185,7 @@ async function muatLawan(modelPemain, klipPemain, tinggiPapan) {
     p.pasangKarakter(m, klipPemain, tinggiPapan);
   }
   lawanSiap = true;
-  if (tahap === 'siap') { terapkanKarakter(); terapkanBaju(); }   // pilihan yang ditekan saat masih memuat
+  if (tahap === 'siap') { terapkanKarakter(); terapkanBaju(); fotoLawan(); }   // pilihan yang ditekan saat masih memuat
 }
 
 // Setelan baju: hanya diunduh saat pertama kali dipilih
@@ -335,8 +337,8 @@ const lepasSemua = () => { for (const t in tekan) tekan[t] = false; };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' && !el('bantuan').classList.contains('sembunyi')) { tampil('bantuan', false); return; }
-  if (panel) { if (e.code === 'Escape') bukaAtur(''); return; }
-  if (tahap === 'siap' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); pilihJalur(jalurTujuan + (e.code === 'ArrowRight' ? 1 : -1)); return; }
+  if (obrolanBuka && e.code === 'Escape' && el('bantuan').classList.contains('sembunyi')) { tutupChat(); return; }
+  if (tahap === 'siap' && !obrolanBuka && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); pilihJalur(jalurTujuan + (e.code === 'ArrowRight' ? 1 : -1)); return; }
   if (TOMBOL[e.code]) {
     if (tahap === 'siap' || tahap === 'hasil' || jeda) return;   // biarkan tombol menu bekerja
     e.preventDefault();
@@ -345,7 +347,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.repeat) return;
   switch (e.code) {
-    case 'Enter': if ((tahap === 'siap' || tahap === 'hasil') && (e.target.tagName !== 'BUTTON' || e.target.dataset.jalur == jalurTujuan) && el('bantuan').classList.contains('sembunyi')) { e.preventDefault(); mulaiMain(); } break;
+    case 'Enter': if ((tahap === 'siap' || tahap === 'hasil') && (e.target.tagName !== 'BUTTON' || e.target.dataset.jalur == jalurTujuan) && el('bantuan').classList.contains('sembunyi')) { e.preventDefault(); if (tahap === 'hasil') mulaiMain(); else if (obrolanBuka) berangkat(); else mulaiDariMenu(); } break;
     case 'KeyE': lompat(); break;
     case 'KeyR': mulaiUlang(); break;
     case 'KeyC': gantiRekam(); break;
@@ -386,7 +388,7 @@ const getar = (pola) => { if (HP) navigator.vibrate?.(pola); };
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => suara.mulai(), { once: true });
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); alert('The graphics memory ran out. The game will reload.'); location.reload(); });
 const klik = (id, f) => el(id).addEventListener('click', (e) => { e.currentTarget.blur(); f(); });
-klik('btn-mulai', () => mulaiMain());
+klik('btn-mulai', () => mulaiDariMenu());
 klik('btn-lanjut', () => gantiJeda());
 klik('btn-ulang', () => mulaiUlang());
 klik('btn-jeda', () => gantiJeda());
@@ -408,9 +410,12 @@ function perbaruiMenu() {
   document.querySelectorAll('[data-karakter]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.karakter === karakter));
   el('tanda-lawan').title = namaLawan();
   document.documentElement.style.setProperty('--aksen', JALUR[jalurTujuan].aksen);
+  el('nama-lawan').textContent = namaLawan();
+  el('ket-peta').innerHTML = document.querySelector(`[data-jalur="${jalurTujuan}"]`)?.dataset.ket ?? '';
+  perbaruiBaju();
   el('ket-mode').textContent = mode === 'race'
-    ? `Race ${namaLawan()} from the summit. First to the finish line at the bottom wins.`
-    : 'Ride as far as you can. It gets faster and busier, and one fall ends the run.';
+    ? 'First to the finish line at the bottom wins.'
+    : 'Ride as far as you can. One fall ends the run.';
   el('rekor').textContent = teksRekor(jalurTujuan);
 }
 function pilihJalur(i) {
@@ -426,8 +431,9 @@ function terapkanJalur() {
 function kedip() { const t = el('tirai'); t.classList.remove('buka'); void t.offsetWidth; t.classList.add('buka'); }
 JALUR.forEach((j, i) => {
   const b = document.createElement('button'), T = buatLintasan(j), n = SEBELUM + j.lintas.panjang;
-  b.dataset.jalur = i; b.type = 'button'; b.style.setProperty('--warna', j.aksen);
-  b.innerHTML = `<img src="gambar/${j.id}.jpg" alt="" draggable="false"><span class="isi"><b>${j.nama}</b><span class="rinci"><span>${j.ket}</span><em>${angka1(j.lintas.panjang / 1000)} km, ${Math.round(T.y[SEBELUM] - T.y[n])} m drop, ${T.tajam.length} sharp turns</em></span></span>`;
+  b.dataset.jalur = i; b.type = 'button';
+  b.dataset.ket = `${j.ket}<br>${angka1(j.lintas.panjang / 1000)} km, ${Math.round(T.y[SEBELUM] - T.y[n])} m drop, ${T.tajam.length} sharp turns`;
+  b.innerHTML = `<img src="gambar/${j.id}.jpg" alt="" draggable="false"><b>${j.nama}</b>`;
   b.addEventListener('click', () => pilihJalur(i));
   el('daftar-jalur').append(b);
 });
@@ -439,19 +445,22 @@ for (const id in KARAKTER) {
   el('daftar-karakter').append(b);
 }
 
-// ---------- Menu Board: paket lampu dan motif papan ----------
-let panel = '';                                          // '' | 'papan' | 'baju'
-function bukaAtur(p) {
-  const dari = panel; panel = p; el('mulai').dataset.panel = p; if (p === 'baju') perbaruiBaju();
-  (p ? document.querySelector(`#atur-${p} .selesai`) : el(`btn-${dari}`))?.focus({ preventScroll: true }); aturUkuran();
+// ---------- Rak toko: papan, lampu, dan baju ----------
+let rak = 'peta', dekatSampai = 0;                       // layar kecil hanya menampilkan satu rak; kamera mendekat ke papan sampai waktu ini
+const layarKecil = matchMedia('(max-width: 900px), (max-height: 560px)');
+function bukaRak(r) {
+  rak = r; el('mulai').dataset.rak = r;
+  document.querySelectorAll('[data-buka]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.buka === r));
+  if (r === 'baju') perbaruiBaju();
 }
+document.querySelectorAll('[data-buka]').forEach((b) => b.addEventListener('click', () => { bukaRak(b.dataset.buka); suara.ketuk(500, 0.2); }));
+bukaRak('peta');
 function perbaruiBaju() {
   const d = KARAKTER[karakter];
-  el('nama-karakter').textContent = `${d.nama}'s outfit`;
   el('nama-baju').textContent = memuatBaju === `${karakter}/${baju[karakter]}` ? 'Loading...' : d.baju[baju[karakter]].nama;
   el('daftar-baju').replaceChildren(...Object.entries(d.baju).map(([b, v]) => {
     const t = document.createElement('button'); t.type = 'button'; t.setAttribute('aria-pressed', b === baju[karakter]);
-    t.innerHTML = `<img src="gambar/baju-${karakter}-${b}.jpg" alt="" draggable="false"><span>${v.nama}</span>`;
+    t.innerHTML = `<img src="gambar/baju-${karakter}-${b}.jpg" alt="" draggable="false">`; t.title = v.nama; t.setAttribute('aria-label', v.nama);
     t.addEventListener('click', () => pilihBaju(karakter, b)); return t;
   }));
   const d2 = el('daftar-baju'), aktif = d2.querySelector('[aria-pressed="true"]');
@@ -463,9 +472,9 @@ function perbaruiAtur() {
   el('nama-lampu').textContent = LAMPU[pilihanLampu]?.nama ?? 'Map default';
   el('nama-motif').textContent = MOTIF[motif]?.nama ?? 'Original';
 }
-function pilihLampu(id) { pilihanLampu = id; simpananLokal.tulis('skySkateLampu', id); terapkanLampu(); perbaruiAtur(); suara.ketuk(560, 0.25); }
+function pilihLampu(id) { pilihanLampu = id; simpananLokal.tulis('skySkateLampu', id); terapkanLampu(); perbaruiAtur(); suara.ketuk(560, 0.25); dekatSampai = waktu + 3; }
 function pilihMotif(id) {
-  motif = id; simpananLokal.tulis('skySkateMotif', id); terapkanMotif(); perbaruiAtur(); suara.ketuk(620, 0.25);
+  motif = id; simpananLokal.tulis('skySkateMotif', id); terapkanMotif(); perbaruiAtur(); suara.ketuk(620, 0.25); dekatSampai = waktu + 3;
   if (tahap === 'siap' && !k.udara) { tekanLompat(k); setTimeout(() => { if (tahap === 'siap' && k.udara) tekanLompat(k); }, 130); }   // kickflip, supaya sisi bawah papan terlihat
 }
 for (const id of ['map', ...Object.keys(LAMPU)]) {
@@ -474,15 +483,17 @@ for (const id of ['map', ...Object.keys(LAMPU)]) {
   b.innerHTML = '<i></i>'; b.firstChild.style.background = LAMPU[id]?.css ?? 'linear-gradient(100deg,#ff8fc4 24%,#ffc21a 26% 49%,#7a35ff 51% 74%,#22dfff 76%)';
   b.addEventListener('click', () => pilihLampu(id)); el('daftar-lampu').append(b);
 }
+// papan digantung tegak: gambarnya diputar 90 derajat
+function dekTegak(g) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = g.height; c.height = g.width;
+  x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(g, 0, 0); return c;
+}
 for (const id of ['asli', ...Object.keys(MOTIF)]) {
   const b = document.createElement('button'), n = MOTIF[id]?.nama ?? 'Original';
   b.type = 'button'; b.dataset.motif = id; b.title = n; b.setAttribute('aria-label', n);
-  if (MOTIF[id]) b.append(gambarMotif(id, 256)); else b.innerHTML = '<i></i>';
+  if (MOTIF[id]) b.append(dekTegak(gambarMotif(id, 420))); else b.innerHTML = '<i></i>';
   b.addEventListener('click', () => pilihMotif(id)); el('daftar-motif').append(b);
 }
-klik('btn-papan', () => bukaAtur('papan'));
-klik('btn-baju', () => bukaAtur('baju'));
-document.querySelectorAll('.selesai').forEach((b) => b.addEventListener('click', () => bukaAtur('')));
 perbaruiAtur();
 klik('btn-suara', () => gantiSuara());
 el('btn-suara').classList.toggle('mati', !suara.nyala);
@@ -499,6 +510,49 @@ document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('clic
 }));
 const tampil = (id, ya) => el(id).classList.toggle('sembunyi', !ya);
 
+// ---------- Chat dari lawan ----------
+const obrolan = buatObrolan({ bunyi: (f) => suara.ketuk(f, 0.18) }), potret = buatPotret(renderer);
+let obrolanBuka = false, fotoSekarang = '';
+function fotoLawan() {                                    // foto lawan dengan baju yang sedang dipilih
+  if (!obrolanBuka || !lawanSiap) return;
+  const kunci = `${lawan.id}/${baju[lawan.id]}`; if (kunci === fotoSekarang) return;
+  let c = null; papanNama.visible = false;
+  try { c = potret(lawan, buatKeadaan(0, 11)); } catch (e) { console.warn('Foto lawan gagal', e); }
+  papanNama.visible = true;
+  el('chat-orang').replaceChildren(...(c ? [c] : [])); fotoSekarang = c ? kunci : '';
+}
+function bukaChat() {
+  terapkanJalur(); terapkanKarakter(); terapkanBaju();
+  const id = idLain(karakter);
+  obrolanBuka = true; el('chat').dataset.siapa = id; el('chat-nama').textContent = KARAKTER[id].nama;
+  el('chat-foto').src = `gambar/baju-${id}-${baju[id]}.jpg`;
+  if (!fotoSekarang.startsWith(`${id}/`)) { el('chat-orang').replaceChildren(); fotoSekarang = ''; }
+  tampil('chat', true); el('mulai').inert = true; labelMusik();
+  el('btn-berangkat').textContent = 'On my way'; el('btn-berangkat').focus({ preventScroll: true });
+  obrolan.buka(id, JALUR[jalurTujuan].id, simpananLokal.baca('skySkateHasil', 'baru'));
+  setTimeout(fotoLawan, 60);
+}
+function tutupChat() {
+  if (!obrolanBuka) return;
+  obrolanBuka = false; obrolan.tutup(); tampil('chat', false); el('mulai').inert = false;
+  if (tahap === 'siap') { aturUkuran(); el('btn-mulai').focus({ preventScroll: true }); }
+}
+let sedangBerangkat = false;
+async function berangkat() {
+  if (sedangBerangkat) return;
+  sedangBerangkat = true; layarPenuh();
+  const jadi = await obrolan.berangkat(); sedangBerangkat = false;
+  if (jadi && obrolanBuka) mulaiMain();
+}
+function mulaiDariMenu() { if (mode === 'race') bukaChat(); else mulaiMain(); }
+klik('btn-berangkat', () => berangkat());
+klik('btn-pindah', () => { if (sedangBerangkat) return; pilihJalur(jalurTujuan + 1); obrolan.pindah(JALUR[jalurTujuan].id); });
+klik('btn-toko', () => tutupChat());
+klik('app-toko', () => tutupChat());
+klik('app-endless', () => { mode = 'endless'; simpananLokal.tulis('skySkateMode', mode); perbaruiMenu(); mulaiMain(); });
+klik('app-musik', () => gantiMusik());
+klik('app-atur', () => tampil('bantuan', true));
+
 // karakter meluncur santai sendiri di belakang menu
 function mulaiPamer() { k = buatKeadaan(120, 10); k.d = -1; pemain.pulih(); lampuPapan.hapus(); }
 function bukaMenu() {
@@ -509,7 +563,7 @@ function bukaMenu() {
   lawan.akar.visible = lawan.bayangan.visible = false;
   lampuPapan.hapus(); kameraSiap = false;
   tampil('jeda', false); tampil('hasil', false); tampil('mulai', true);
-  panel = ''; el('mulai').dataset.panel = ''; terapkanBaju();
+  tutupChat(); terapkanBaju();
   document.body.classList.remove('bermain');
   perbaruiMenu(); aturUkuran();
 }
@@ -517,14 +571,15 @@ function bukaMenu() {
 function mulaiMain() {
   if (tahap === 'memuat') return;
   if (!lawanSiap && (mode === 'race' || pemain.id !== karakter)) {   // karakter kedua masih dimuat: tunggu sebentar
-    const t = document.querySelector('#btn-mulai span'); t.textContent = `Loading ${KARAKTER[lawan.id].nama}`;
-    janjiLawan.then(() => { lawanSiap = true; t.textContent = 'Skate'; if (tahap === 'siap') mulaiMain(); });
+    const t = el(obrolanBuka ? 'btn-berangkat' : 'btn-mulai'), semula = t.textContent; t.textContent = `Loading ${KARAKTER[lawan.id].nama}`;
+    janjiLawan.then(() => { lawanSiap = true; t.textContent = semula; if (tahap === 'siap') mulaiMain(); });
     return;
   }
   layarPenuh();
   terapkanJalur(); terapkanKarakter(); terapkanBaju();
   suara.mulai();
   jeda = false;
+  tahap = 'mulai'; tutupChat();
   tampil('mulai', false); tampil('jeda', false); tampil('hasil', false);
   document.body.classList.add('bermain');
   document.body.dataset.mode = mode;
@@ -550,7 +605,7 @@ function gantiJeda() {
   lepasSemua();
   tampil('jeda', jeda);
 }
-const labelMusik = () => document.querySelectorAll('.btn-musik').forEach((b) => { b.textContent = `Music: ${musik.nyala ? 'On' : 'Off'}`; });
+const labelMusik = () => document.querySelectorAll('.btn-musik').forEach((b) => { b.textContent = `Music: ${musik.nyala ? 'On' : 'Off'}`; }) || (document.querySelector('#app-musik em').textContent = `Music ${musik.nyala ? 'on' : 'off'}`);
 function gantiMusik() { suara.mulai(); musik.gantiNyala(); labelMusik(); pesan(musik.nyala ? 'Music on' : 'Music off', 900); }
 document.querySelectorAll('.btn-musik').forEach((b) => b.addEventListener('click', () => { b.blur(); gantiMusik(); }));
 labelMusik();
@@ -681,7 +736,7 @@ function tampilkanHasil() {
   let judul, baris, baru;
   if (mode === 'race') {
     const menang = !selesaiLawan;
-    judul = menang ? 'YOU WIN!' : 'YOU LOSE';
+    judul = menang ? 'YOU WIN!' : 'YOU LOSE'; simpananLokal.tulis('skySkateHasil', menang ? 'menang' : 'kalah');
     baru = !rekor.race[id] || waktuBalap < rekor.race[id];
     if (baru) rekor.race[id] = waktuBalap;
     const selisih = menang ? (k.s - kLawan.s) / Math.max(8, kLawan.v) : waktuBalap - selesaiLawan;
@@ -786,6 +841,7 @@ function perbaruiAturan(dt) {
 const arahKamera = new THREE.Vector3(), atasKamera = new THREE.Vector3(), lihatKamera = new THREE.Vector3(), mundur = new THREE.Vector3();
 let kameraSiap = false, geserKamera = 0, tinggiKamera = 1.75, goyangKamera = 0;
 let lompatKamera = 0, sisiKamera = 1, miringKamera = 0;
+let dekatKamera = 0;
 function perbaruiKamera(f, dt) {
   const cepat = clamp((k.v - 10) / 17, 0, 1.25), p = pemain.akar.position;
   let fovTuju = 62 + 17 * cepat, miringTuju = 0;
@@ -795,12 +851,14 @@ function perbaruiKamera(f, dt) {
     // kamera mengitari karakter 360 derajat, naik-turun pelan, selalu di dalam lebar jalan (tidak tertutup pagar)
     const siap = tahap === 'siap';
     if (seret === null) putarKamera += dt * 0.3;
-    const a = putarKamera, tegak = innerWidth < innerHeight, dekat = siap && panel === 'papan', r = dekat ? (tegak ? 2.5 : 2.1) : (siap ? (tegak ? 4.7 : 3.9) : 3.2) + 0.35 * Math.sin(a * 0.5);
+    const a = putarKamera, lerp = THREE.MathUtils.lerp;
+    dekatKamera = halus(dekatKamera, siap && (waktu < dekatSampai || (rak === 'papan' && layarKecil.matches)) ? 1 : 0, 4, dt);
+    const D = dekatKamera, r = lerp((siap ? 3.9 : 3.2) + 0.35 * Math.sin(a * 0.5), 2.1, D);
     if (!kameraSiap) { arahKamera.copy(f.maju); kameraSiap = true; }
     arahKamera.lerp(f.maju, 1 - Math.exp(-dt * 2)).normalize();
     mundur.crossVectors(arahKamera, f.atas).normalize();
-    camera.position.copy(p).addScaledVector(arahKamera, Math.cos(a) * r).addScaledVector(mundur, clamp(Math.sin(a) * r, -3.4 - k.d, 3.4 - k.d)).addScaledVector(f.atas, dekat ? 0.75 + 0.3 * Math.sin(a * 0.7 + 1) : 1.15 + 0.5 * Math.sin(a * 0.7 + 1));
-    lihatKamera.copy(p).addScaledVector(f.atas, dekat ? 0.28 : 0.92);
+    camera.position.copy(p).addScaledVector(arahKamera, Math.cos(a) * r).addScaledVector(mundur, clamp(Math.sin(a) * r, -3.4 - k.d, 3.4 - k.d)).addScaledVector(f.atas, lerp(1.15, 0.75, D) + lerp(0.5, 0.3, D) * Math.sin(a * 0.7 + 1));
+    lihatKamera.copy(p).addScaledVector(f.atas, lerp(0.92, 0.3, D));
     fovTuju = 48;
   } else if (pemain.jatuh) {
     if (pemain.jatuh === 'jalan') camera.position.addScaledVector(arahKamera, k.v * dt);
@@ -920,11 +978,20 @@ composer.addPass(bloom);
 composer.addPass(lapisAkhir);
 
 let skalaLayar = 1, hitungFrame = 0, waktuUkur = 0, fpsSebelum = 0, berhentiMencoba = false;
+// Menu: karakter dipaskan di tengah jendela toko, dan dinding toko dilubangi seukuran jendela itu
+function aturJendela() {
+  const r = el('jendela').getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  if (tahap !== 'siap' || !r.width) return;
+  const z = Math.min((1.3 * r.height) / H, (2.05 * r.width) / H);
+  camera.setViewOffset(W * z, H * z, (W * z) / 2 - r.left - r.width / 2, (H * z) / 2 - r.top - r.height / 2, W, H);
+  const a = r.left + 5, b = r.top + 5, c = r.right - 5, d = r.bottom - 5;
+  el('dinding').style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z M${a} ${b}H${c}V${d}H${a}Z")`;
+}
+new ResizeObserver(() => { aturJendela(); camera.updateProjectionMatrix(); }).observe(el('jendela'));
 function aturUkuran() {
   const dpr = Math.max(0.6, Math.min(devicePixelRatio, kualitas === 'tinggi' ? 2 : 1.25) * skalaLayar);
   renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight);
-  // di menu, karakter digeser ke kanan supaya tidak tertutup panel
-  if (tahap === 'siap') camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * (innerWidth < innerHeight ? 0.17 : 0.16), innerWidth, innerHeight);   // karakter di atas deretan map
+  if (tahap === 'siap') aturJendela();
   else if (tahap === 'hasil' && innerWidth > 860) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.2, 0, innerWidth, innerHeight);
   else camera.clearViewOffset();
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -985,7 +1052,7 @@ renderer.setAnimationLoop(() => {
   if (!jeda && tahap !== 'memuat') { satuFrame(dt); perbaruiHud(); }
   suara.perbarui(k.v * (0.45 + 0.55 * lajuWaktu), k.slide, jeda || tahap !== 'main', k.udara);
   musik.perbarui(jeda ? 'jeda' : tahap === 'jatuh' ? 'jatuh' : tahap === 'main' || tahap === 'hitung' ? 'main' : 'menu', clamp((k.v - 8) / 18, 0, 1), jeda ? 1 : lajuWaktu);
-  gambar();
+  if (!obrolanBuka) gambar();                             // dunia 3D tertutup layar chat, tidak perlu digambar
 });
 addEventListener('resize', aturUkuran);
 

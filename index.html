@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Sky Skate</title>
   <meta name="description" content="Skate down four Japanese hills in your browser: tea fields at dawn, a village at noon, a city at sunset and neon streets in the rain.">
-  <meta name="theme-color" content="#0a1030">
+  <meta name="theme-color" content="#146b66">
   <meta property="og:url" content="https://squidzart21-max.github.io/sky-skate/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sky Skate">
@@ -21,7 +21,12 @@
   <!-- huruf judul (Barlow Condensed), dari CDN -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-800-italic.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-700.css">
-  <link rel="stylesheet" href="style.css?v=11">
+  <!-- huruf toko (Lilita One, Barlow) dan huruf chat (Bowlby One, Varela Round) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5/latin-400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/latin-400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/varela-round@5/latin-400.css">
+  <link rel="stylesheet" href="style.css?v=12">
   <!-- three.js dari CDN, tidak perlu install apa pun -->
   <script type="importmap">
   {
@@ -35,7 +40,7 @@
 <body>
   <!-- Layar loading -->
   <div id="loading">
-    <div class="judul">SKY SKATE</div>
+    <div class="judul">Sky Skate</div>
     <div class="bar"><div id="bar-isi"></div></div>
     <div id="loading-teks">Loading...</div>
   </div>
@@ -66,52 +71,77 @@
     </div>
   </div>
 
-  <!-- Layar mulai (panel Board ada di dalamnya) -->
-  <div id="mulai" class="sembunyi">
+  <!-- Menu utama: toko skate. Jendelanya bolong, jadi dunia 3D di belakangnya terlihat -->
+  <div id="mulai" class="sembunyi" data-rak="peta">
+    <div id="dinding" aria-hidden="true"></div>
     <header>
-      <div>
-        <h1>SKY SKATE</h1>
-        <p>Start at the summit. Hold your line.</p>
-      </div>
+      <h1>Sky Skate Shop</h1>
       <div id="kanan-atas">
-      <nav>
-        <button type="button" id="btn-suara" class="ikon" aria-label="Sound" title="Sound (M)">
+        <nav>
+          <button type="button" id="btn-suara" class="ikon" aria-label="Sound" title="Sound (M)">
           <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="gelombang" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="silang" d="M16 9.5l5 5m0-5l-5 5"/></svg>
         </button>
-        <button type="button" id="btn-bantuan" class="ikon" aria-label="Controls and settings" title="Controls and settings">
+          <button type="button" id="btn-bantuan" class="ikon" aria-label="Controls and settings" title="Controls and settings">
           <svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>
         </button>
-      </nav>
-      <p id="dukung">Support me @alvinzhih</p>
+        </nav>
+        <p id="dukung">Support me @alvinzhih</p>
       </div>
     </header>
-    <div id="atur-papan" role="group" aria-label="Customize board">
-      <div class="grup"><p>Lights <b id="nama-lampu"></b></p><div id="daftar-lampu" role="group" aria-label="Board lights"></div></div>
-      <div class="grup"><p>Design <b id="nama-motif"></b></p><div id="daftar-motif" role="group" aria-label="Board design"></div></div>
-      <button type="button" class="selesai"><span>Done</span></button>
+    <div id="jendela"><div id="daftar-karakter" role="group" aria-label="Choose a rider"></div></div>
+    <div id="tab-rak" role="group" aria-label="Shop sections">
+      <button type="button" data-buka="peta">Maps</button><button type="button" data-buka="papan">Boards</button><button type="button" data-buka="baju">Outfits</button>
     </div>
-    <div id="atur-baju" role="group" aria-label="Choose an outfit">
-      <div class="grup"><p><span id="nama-karakter"></span> <b id="nama-baju"></b></p><div id="daftar-baju"></div></div>
-      <button type="button" class="selesai"><span>Done</span></button>
-    </div>
-    <div id="bawah">
-      <div id="baris-mode">
+    <section id="rak-papan" class="rak" aria-label="Customize board">
+      <h2>Boards <b id="nama-motif"></b></h2>
+      <div id="daftar-motif" role="group" aria-label="Board design"></div>
+      <h2>Lights <b id="nama-lampu"></b></h2>
+      <div id="daftar-lampu" role="group" aria-label="Board lights"></div>
+    </section>
+    <section id="rak-peta" class="rak" aria-label="Choose a map">
+      <h2>Where to today?</h2>
+      <div id="daftar-jalur" role="group" aria-label="Maps"></div>
+      <p id="ket-peta"></p>
+    </section>
+    <section id="rak-baju" class="rak" aria-label="Choose an outfit">
+      <h2>Outfits <b id="nama-baju"></b></h2>
+      <div id="daftar-baju" role="group" aria-label="Outfits"></div>
+    </section>
+    <div id="konter">
+      <div id="kotak-mode">
         <div class="pilihan" role="group" aria-label="Mode">
-          <button type="button" data-mode="race">Race</button>
+          <button type="button" data-mode="race">Race <span id="nama-lawan">Vinz</span></button>
           <button type="button" data-mode="endless">Endless</button>
         </div>
         <p id="ket-mode"></p>
-        <div id="gaya-pemain">
-          <div id="ubah-gaya"><button type="button" id="btn-papan">Board</button><button type="button" id="btn-baju">Outfit</button></div>
-          <div id="daftar-karakter" role="group" aria-label="Choose a rider"></div>
-        </div>
       </div>
-      <div id="daftar-jalur" role="group" aria-label="Choose a map"></div>
-      <div id="aksi">
-        <button type="button" id="btn-mulai"><span>Skate</span></button>
-        <p id="rekor"></p>
+      <p id="rekor"></p>
+      <button type="button" id="btn-mulai">Let's skate</button>
+    </div>
+  </div>
+
+  <!-- Chat dari lawan sebelum balapan -->
+  <div id="chat" class="sembunyi" role="dialog" aria-modal="true" aria-labelledby="chat-nama">
+    <div id="chat-bulat" aria-hidden="true"></div>
+    <div id="chat-orang" aria-hidden="true"></div>
+    <div id="hp">
+      <div id="hp-atas">
+        <button type="button" id="btn-toko" aria-label="Back to the shop"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <img id="chat-foto" alt="">
+        <div><h2 id="chat-nama">Vinz</h2><p id="chat-status">online</p></div>
+      </div>
+      <div id="chat-isi" role="log" aria-live="polite"></div>
+      <div id="chat-jawab">
+        <button type="button" id="btn-berangkat">On my way</button>
+        <button type="button" id="btn-pindah">Somewhere else?</button>
       </div>
     </div>
+    <nav id="chat-app" aria-label="Phone apps">
+      <button type="button" id="app-toko"><span><svg viewBox="0 0 24 24"><path d="M5 11v9h14v-9M3 9l2-5h14l2 5zM10 20v-5h4v5"/></svg></span>Shop</button>
+      <button type="button" id="app-endless"><span><svg viewBox="0 0 24 24"><path d="M2 9c1 2 2 3 4 3h12c2 0 3-1 4-3"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg></span>Ride alone</button>
+      <button type="button" id="app-musik"><span><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><em>Music on</em></button>
+      <button type="button" id="app-atur"><span><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></span>Settings</button>
+    </nav>
   </div>
 
   <!-- Kontrol dan pengaturan -->
@@ -172,6 +202,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=11"></script>
+  <script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@ Game skateboard 3D bergaya anime yang dimainkan langsung di browser. Turuni empa
 - **Karakter:** pilih **Acaz** atau **Vinz** di menu. Yang tidak dipilih jadi lawanmu.
 - **Outfit:** ganti baju karakter. Daftarnya ada di `KARAKTER` di `js/main.js`.
 - **Board:** 5 paket lampu dan efek, serta 10 motif papan bergaya pop art. Motif digambar lewat kode di `js/motif.js`.
+- **Chat:** sebelum balapan, lawanmu mengirim chat ajakan. Isi chatnya ada di `NASKAH` di `js/obrolan.js`.
 - **Race:** balapan melawan karakter lain dari puncak sampai garis finis.
 - **Endless:** meluncur sejauh mungkin, sekali jatuh selesai.
 
@@ -31,6 +32,6 @@ Buka foldernya di VS Code, lalu jalankan `index.html` dengan Live Server. Tidak 
 
 - [three.js](https://threejs.org) (lisensi MIT)
 - Foto langit HDR dari [Poly Haven](https://polyhaven.com) (CC0)
-- Huruf Barlow Condensed (SIL Open Font License)
+- Huruf Barlow, Barlow Condensed, Lilita One, Bowlby One, dan Varela Round (SIL Open Font License)
 - Karakter dan papan dibuat di Tripo
 - Musik dan suara dibuat dari kode
