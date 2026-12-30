@@ -2,7 +2,7 @@
 
 Game skateboard 3D bergaya anime yang dimainkan langsung di browser. Turuni empat jalan bukit di Jepang: **Hill** (pagi), **Village** (siang), **Entrance** (senja), dan **Downtown** (malam).
 
-**Main di sini: [squidzart21-max.github.io/sky-skate](https://squidzart21-max.github.io/sky-skate/)**
+**Main di sini: [skate.alpin007.site](https://skate.alpin007.site/)**
 
 - **Karakter:** pilih **Acaz** atau **Vinz** di menu. Yang tidak dipilih jadi lawanmu.
 - **Outfit:** ganti baju karakter. Daftarnya ada di `KARAKTER` di `js/main.js`.
