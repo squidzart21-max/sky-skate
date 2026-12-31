@@ -2,74 +2,74 @@
 
 # Sky Skate
 
-Game skateboard 3D bergaya anime. Turuni empat jalan di Jepang, langsung dari browser.
+An anime-style 3D skateboarding game. Ride down four roads in Japan, right in your browser.
 
-<a href="https://skate.alpin007.site/"><img src="pratinjau/kickflip.gif" width="820" alt="Acaz melompat dan kickflip di jalan neon Downtown saat hujan"></a>
+<a href="https://skate.alpin007.site/"><img src="pratinjau/kickflip.gif" width="820" alt="Acaz jumps and lands a kickflip on a neon street in Downtown, in the rain"></a>
 
-[![Main sekarang](https://img.shields.io/badge/MAIN_SEKARANG-skate.alpin007.site-FFD75E?style=for-the-badge&labelColor=0B2F2E)](https://skate.alpin007.site/)
+[![Play now](https://img.shields.io/badge/PLAY_NOW-skate.alpin007.site-FFD75E?style=for-the-badge&labelColor=0B2F2E)](https://skate.alpin007.site/)
 
-Gratis, tanpa install, bisa di komputer dan HP.
+Free, nothing to install, works on desktop and mobile.
 
 </div>
 
-## Empat map
+## Four maps
 
-| **Hill**, pagi berkabut | **Village**, siang cerah |
+| **Hill**, misty morning | **Village**, clear midday |
 | :---: | :---: |
-| ![Hill: kebun teh dan gunung di pagi hari](pratinjau/hill.jpg) | ![Village: rumah kayu dan sawah di siang hari](pratinjau/village.jpg) |
-| 2,5 km, turun 320 m, 10 tikungan tajam | 2,4 km, turun 233 m, 5 tikungan tajam |
+| ![Hill: tea fields and a mountain in the morning](pratinjau/hill.jpg) | ![Village: wooden houses and rice fields at midday](pratinjau/village.jpg) |
+| 2.5 km, 320 m drop, 10 sharp turns | 2.4 km, 233 m drop, 5 sharp turns |
 
-| **Entrance**, senja gerimis | **Downtown**, malam hujan |
+| **Entrance**, drizzly sunset | **Downtown**, rainy night |
 | :---: | :---: |
-| ![Entrance: jalan masuk kota saat matahari terbenam](pratinjau/entrance.jpg) | ![Downtown: gedung neon dengan pantulan di jalan basah](pratinjau/downtown.jpg) |
-| 2,5 km, turun 260 m, 5 tikungan tajam | 2,4 km, turun 308 m, 6 tikungan tajam |
+| ![Entrance: the road into the city at sunset](pratinjau/entrance.jpg) | ![Downtown: neon buildings reflected on a wet road](pratinjau/downtown.jpg) |
+| 2.5 km, 260 m drop, 5 sharp turns | 2.4 km, 308 m drop, 6 sharp turns |
 
-## Pilih gayamu di toko
+## Pick your style at the shop
 
-![Menu utama berbentuk toko skate: jendela karakter, 12 papan, 4 map, dan 3 outfit](pratinjau/menu.jpg)
+![Main menu styled as a skate shop: rider window, 12 boards, 4 maps and 3 outfits](pratinjau/menu.jpg)
 
-- **Karakter:** **Acaz** atau **Vinz**. Yang tidak dipilih jadi lawanmu.
-- **Outfit:** 3 pilihan untuk tiap karakter.
-- **Board:** 12 desain papan, plus 5 paket lampu dan efek.
+- **Riders:** **Acaz** or **Vinz**. The one you don't pick becomes your rival.
+- **Outfits:** 3 for each rider.
+- **Boards:** 12 deck designs, plus 5 light and effect packs.
 
-## Lawanmu mengajak lewat chat
+## Your rival texts you first
 
-![Layar chat: Vinz mengajak balapan di Village](pratinjau/chat.jpg)
+![Chat screen: Vinz challenges you to a race in Village](pratinjau/chat.jpg)
 
-- **Race:** balapan dari puncak sampai garis finis. Isi chat lawan mengikuti map dan hasil balapan terakhirmu.
-- **Endless:** meluncur sejauh mungkin, sekali jatuh selesai.
+- **Race:** go head to head from the summit to the finish line. Your rival's messages change with the map and the result of your last race.
+- **Endless:** ride as far as you can. One fall ends the run.
 
-## Kontrol
+## Controls
 
-| Tombol | Fungsi |
+| Key | Action |
 | --- | --- |
-| ← → atau A D | Berbelok |
-| ↑ atau W (tahan) | Menunduk, lebih cepat |
-| Spasi | Slide: ketuk untuk merapatkan jalur, tahan untuk mengerem |
-| E | Lompat; tekan lagi di udara untuk kickflip |
-| R / P / C | Mulai ulang / jeda / rekam klip |
-| M / N | Semua suara / musik |
+| ← → or A D | Steer |
+| ↑ or W (hold) | Tuck to go faster |
+| Space | Slide: tap to tighten your line, hold to brake |
+| E | Jump; press again in the air to kickflip |
+| R / P / C | Restart / pause / record a clip |
+| M / N | All sound / music |
 
-Di HP, tombol sentuh muncul otomatis.
+On phones, touch buttons appear automatically.
 
-## Menjalankan di komputer
+## Run it locally
 
-Buka foldernya di VS Code, lalu jalankan `index.html` dengan Live Server. Tidak perlu install apa pun.
+Open the folder in VS Code and start `index.html` with Live Server. There is nothing to install.
 
-| Yang mau diubah | Tempatnya |
+| To change | Edit |
 | --- | --- |
-| Karakter dan outfit | `KARAKTER` di `js/main.js` |
-| Desain papan | `js/motif.js` |
-| Isi chat lawan | `NASKAH` di `js/obrolan.js` |
+| Riders and outfits | `KARAKTER` in `js/main.js` |
+| Board designs | `js/motif.js` |
+| Rival's messages | `NASKAH` in `js/obrolan.js` |
 
-## Dibuat dengan
+## Built with
 
-- [three.js](https://threejs.org) (lisensi MIT)
-- Foto langit HDR dari [Poly Haven](https://polyhaven.com) (CC0)
-- Huruf Barlow, Barlow Condensed, Lilita One, Bowlby One, dan Varela Round (SIL Open Font License)
-- Karakter dan papan dibuat di Tripo
-- Musik dan suara dibuat dari kode
+- [three.js](https://threejs.org) (MIT License)
+- HDR skies from [Poly Haven](https://polyhaven.com) (CC0)
+- Barlow, Barlow Condensed, Lilita One, Bowlby One and Varela Round fonts (SIL Open Font License)
+- Characters and board made in Tripo
+- Music and sound effects generated in code
 
-## Pembuat
+## Made by
 
 Alvin, Instagram **@alvinzhih**
